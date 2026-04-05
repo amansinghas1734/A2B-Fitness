@@ -1,0 +1,931 @@
+﻿@model List<A2B.Models.Reciepe>
+@{
+    ViewData["Title"] = "My Recipes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --lime: #c8f135;
+            --lime-10: rgba(200,241,53,.10);
+            --lime-20: rgba(200,241,53,.20);
+            --bg: #0b0e0f;
+            --surf: #131718;
+            --surf2: #1a1f21;
+            --border: #232a2c;
+            --border2: #2d3537;
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+            --danger: #ff6b6b;
+            --rad: 14px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+        }
+
+            .page-header h1 {
+                font-family: 'Bebas Neue',sans-serif;
+                font-size: clamp(2rem,4vw,3rem);
+                letter-spacing: 1px;
+            }
+
+                .page-header h1 span {
+                    color: var(--lime);
+                }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 22px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s,transform .2s;
+        }
+
+            .btn-add:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+            }
+
+        .list-search {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+            .list-search input {
+                width: 100%;
+                background: var(--surf);
+                border: 1px solid var(--border2);
+                border-radius: 9px;
+                padding: 11px 14px 11px 40px;
+                color: var(--white);
+                font-family: 'DM Sans',sans-serif;
+                font-size: .9rem;
+                outline: none;
+                transition: border-color .2s;
+            }
+
+                .list-search input:focus {
+                    border-color: var(--lime);
+                }
+
+        .list-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        /* Recipe cards grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(300px,1fr));
+            gap: 16px;
+        }
+
+        .recipe-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: var(--rad);
+            padding: 22px 24px;
+            transition: border-color .2s, transform .2s;
+        }
+
+            .recipe-card:hover {
+                border-color: var(--border2);
+                transform: translateY(-2px);
+            }
+
+        .rc-name {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .rc-cal {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.8rem;
+            color: var(--lime);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+            .rc-cal span {
+                font-family: 'DM Sans',sans-serif;
+                font-size: .72rem;
+                color: var(--muted);
+                font-weight: 400;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+
+        .rc-macros {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .macro-pill {
+            display: inline-block;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 5px;
+            padding: 2px 8px;
+            font-size: .72rem;
+            color: var(--muted);
+        }
+
+            .macro-pill span {
+                color: var(--white);
+                font-weight: 500;
+            }
+
+        .rc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 7px;
+            color: var(--muted);
+            padding: 6px 12px;
+            font-size: .8rem;
+            cursor: pointer;
+            font-family: 'DM Sans',sans-serif;
+            transition: all .18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .btn-icon:hover {
+                border-color: var(--lime);
+                color: var(--lime);
+            }
+
+            .btn-icon.danger:hover {
+                border-color: var(--danger);
+                color: var(--danger);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+            .empty-state div {
+                font-size: 2.5rem;
+                margin-bottom: 12px;
+            }
+
+        /* ── PANEL ── */
+        .panel-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0,0,0,.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: flex-start;
+            justify-content: flex-end;
+        }
+
+            .panel-backdrop.open {
+                display: flex;
+            }
+
+        .side-panel {
+            width: min(580px,100vw);
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--surf);
+            border-left: 1px solid var(--border);
+            padding: 36px 36px 60px;
+            position: relative;
+            animation: slideIn .3s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        .panel-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            color: var(--muted);
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color .2s,border-color .2s;
+        }
+
+            .panel-close:hover {
+                color: var(--white);
+                border-color: var(--white);
+            }
+
+        .panel-logo {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.1rem;
+            color: var(--lime);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .panel-title {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* Nutrient summary */
+        .nutrient-summary {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: var(--rad);
+            padding: 18px 20px;
+            margin-bottom: 22px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .ns-label {
+            font-size: .68rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--lime);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .ns-label::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--lime-20);
+            }
+
+        .ns-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 8px;
+        }
+
+        .ns-item {
+            text-align: center;
+        }
+
+        .ns-val {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.5rem;
+            color: var(--lime);
+            line-height: 1;
+        }
+
+        .ns-unit {
+            font-size: .62rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-full {
+            grid-column: 1/-1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input[type=text], input[type=number] {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--white);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: var(--lime);
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0 16px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+            .form-divider::before, .form-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border2);
+            }
+
+        /* Search dropdown */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+            .search-wrap input {
+                padding-left: 38px;
+            }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: .95rem;
+            pointer-events: none;
+        }
+
+        .search-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border2);
+            border-top-color: var(--lime);
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            display: none;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+            .search-spinner.active {
+                display: block;
+            }
+
+        @@keyframes spin {
+            to {
+                transform: translateY(-50%) rotate(360deg);
+            }
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 12px 40px rgba(0,0,0,.5);
+            display: none;
+        }
+
+            .search-dropdown.open {
+                display: block;
+            }
+
+        .search-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+
+            .search-item:last-child {
+                border-bottom: none;
+            }
+
+            .search-item:hover {
+                background: var(--lime-10);
+            }
+
+        .si-name {
+            font-size: .88rem;
+        }
+
+        .si-cal {
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+        .search-empty {
+            padding: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        /* Amount prompt */
+        .amount-prompt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--lime-20);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 8px;
+            animation: chipIn .2s ease both;
+        }
+
+        @@keyframes chipIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .amount-prompt-label {
+            font-size: .82rem;
+            color: var(--white);
+            flex: 1;
+            line-height: 1.4;
+        }
+
+            .amount-prompt-label span {
+                color: var(--lime);
+                font-weight: 500;
+            }
+
+        .amount-prompt input {
+            width: 80px;
+            flex-shrink: 0;
+            padding: 8px 10px;
+            font-size: .88rem;
+            text-align: center;
+        }
+
+        .amount-prompt-unit {
+            font-size: .78rem;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .btn-confirm {
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 14px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .18s;
+        }
+
+            .btn-confirm:hover {
+                background: #a3c72a;
+            }
+
+        /* Chips */
+        .selected-label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 16px 0 10px;
+        }
+
+        .selected-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .selected-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 10px 14px;
+            animation: chipIn .2s ease both;
+        }
+
+        .chip-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--lime);
+            flex-shrink: 0;
+        }
+
+        .chip-name {
+            font-size: .88rem;
+        }
+
+        .chip-badge {
+            font-size: .7rem;
+            color: var(--muted);
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 5px;
+            padding: 2px 7px;
+        }
+
+        .chip-macros {
+            font-size: .72rem;
+            color: var(--muted);
+        }
+
+        .chip-remove {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: .9rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s,color .15s;
+            flex-shrink: 0;
+        }
+
+            .chip-remove:hover {
+                background: rgba(255,107,107,.12);
+                color: var(--danger);
+            }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: background .2s,transform .2s;
+        }
+
+            .btn-submit:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+            }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            color: var(--muted);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: border-color .2s,color .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .btn-secondary:hover {
+                border-color: var(--lime);
+                color: var(--lime);
+            }
+
+        .alert {
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: .84rem;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: var(--lime-10);
+            border: 1px solid var(--lime-20);
+            color: var(--lime);
+        }
+
+        .alert-danger {
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: var(--danger);
+        }
+    </style>
+}
+
+<div class="page-header">
+    <div>
+        <h1>MY <span>RECIPES</span></h1>
+        <p style="color:var(--muted);font-size:.88rem;margin-top:5px">@Model.Count recipe@(Model.Count == 1 ? "" : "s") saved</p>
+    </div>
+    <button class="btn-add" onclick="openPanel('add')">＋ Add Recipe</button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="list-search">
+    <span class="list-search-icon">🔍</span>
+    <input type="text" id="recipeSearch" placeholder="Filter recipes by name…" oninput="filterCards(this.value)" />
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state"><div>📖</div><p>No recipes yet. Create your first one!</p></div>
+}
+else
+{
+    <div class="recipe-grid" id="recipeGrid">
+        @foreach (var r in Model)
+        {
+            <div class="recipe-card" data-name="@r.Name?.ToLower()">
+                <div class="rc-name">@r.Name</div>
+                <div class="rc-cal">@r.Calories <span>kcal</span></div>
+                <div class="rc-macros">
+                    <span class="macro-pill">P <span>@r.Protein g</span></span>
+                    <span class="macro-pill">C <span>@r.Carbs g</span></span>
+                    <span class="macro-pill">F <span>@((r.SatFat ?? 0) + (r.UnsatFat ?? 0)) g</span></span>
+                    <span class="macro-pill">Fiber <span>@r.Fiber g</span></span>
+                </div>
+                <div class="rc-actions">
+                    <button class="btn-icon" onclick="openPanel('edit',@r.Rid,'@Html.Raw(r.Name?.Replace("'", "\\'") ?? "")','@r.Calories','@r.Protein','@r.Carbs','@r.SatFat','@r.UnsatFat','@r.Fiber','@r.Sugar','@r.Amount')">✏️ Edit</button>
+                    <form method="post" action="/Diet/DeleteRecipe" style="display:inline" onsubmit="return confirm('Delete this recipe?')">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="rid" value="@r.Rid" />
+                        <button type="submit" class="btn-icon danger">🗑 Delete</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- ── RECIPE PANEL ── -->
+<div class="panel-backdrop" id="recipeBackdrop" onclick="if(event.target.id==='recipeBackdrop')closePanel()">
+    <div class="side-panel">
+        <button class="panel-close" onclick="closePanel()">✕</button>
+        <div class="panel-logo">A2B</div>
+        <h2 class="panel-title" id="panelTitle">ADD RECIPE</h2>
+        <p class="panel-sub">Search items to build your recipe.</p>
+
+        <!-- Sticky nutrient summary -->
+        <div class="nutrient-summary">
+            <div class="ns-label">Recipe totals</div>
+            <div class="ns-grid">
+                <div class="ns-item"><div class="ns-val" id="nsCalories">0</div><div class="ns-unit">kcal</div></div>
+                <div class="ns-item"><div class="ns-val" id="nsProtein">0</div><div class="ns-unit">protein g</div></div>
+                <div class="ns-item"><div class="ns-val" id="nsCarbs">0</div><div class="ns-unit">carbs g</div></div>
+                <div class="ns-item"><div class="ns-val" id="nsFat">0</div><div class="ns-unit">fat g</div></div>
+            </div>
+        </div>
+
+        <form method="post" id="recipeForm" action="/Diet/AddRecipe">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ReturnUrl" value="/Diet/Recipes" />
+            <input type="hidden" name="Rid" id="fRid" value="0" />
+            <input type="hidden" name="Calories" id="rCalories" />
+            <input type="hidden" name="Protein" id="rProtein" />
+            <input type="hidden" name="Carbs" id="rCarbs" />
+            <input type="hidden" name="SatFat" id="rSatFat" />
+            <input type="hidden" name="UnsatFat" id="rUnsatFat" />
+            <input type="hidden" name="Fiber" id="rFiber" />
+            <input type="hidden" name="Sugar" id="rSugar" />
+            <input type="hidden" name="Amount" id="rAmount" />
+            <input type="hidden" name="ItemIds" id="rItemIds" />
+
+            <div class="form-group" style="margin-bottom:16px">
+                <label>Recipe Name *</label>
+                <input type="text" name="Name" id="rNameInput" placeholder="e.g. Chicken Rice Bowl" required />
+            </div>
+
+            <div class="form-group" style="margin-bottom:6px">
+                <label>Search &amp; Add Items</label>
+                <div class="search-wrap" id="recipeSearchWrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="itemSearch" placeholder="Type to search items…" autocomplete="off" oninput="onSearchInput(this.value)" />
+                    <div class="search-spinner" id="searchSpinner"></div>
+                    <div class="search-dropdown" id="searchDropdown"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-secondary" style="margin-bottom:18px" onclick="window.location='/Diet/Items'">＋ Add a new item first</button>
+
+            <div class="selected-label">Items in Recipe</div>
+            <div class="selected-list" id="selectedList">
+                <span style="font-size:.82rem;color:var(--muted)">No items added yet.</span>
+            </div>
+
+            <div class="form-divider">Serving</div>
+            <div class="form-group">
+                <label>Total Serving Size (g/ml)</label>
+                <input type="number" id="rAmountInput" placeholder="e.g. 350" oninput="document.getElementById('rAmount').value=this.value" />
+            </div>
+
+            <button type="submit" class="btn-submit" onclick="syncFields()">✦ Save Recipe</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        /* ── Panel ── */
+        function openPanel(mode, rid, name, cal, protein, carbs, satfat, unsatfat, fiber, sugar, amount) {
+            selectedItems.length = 0; pendingItem = null;
+            document.getElementById('selectedList').innerHTML = '<span style="font-size:.82rem;color:var(--muted)">No items added yet.</span>';
+            resetTotals();
+
+            if (mode === 'edit') {
+                document.getElementById('panelTitle').textContent = 'EDIT RECIPE';
+                document.getElementById('recipeForm').action = '/Diet/EditRecipe';
+                document.getElementById('fRid').value      = rid;
+                document.getElementById('rNameInput').value = name || '';
+                document.getElementById('rAmountInput').value = amount || '';
+            } else {
+                document.getElementById('panelTitle').textContent = 'ADD RECIPE';
+                document.getElementById('recipeForm').action = '/Diet/AddRecipe';
+                document.getElementById('fRid').value = '0';
+                document.getElementById('rNameInput').value = '';
+                document.getElementById('rAmountInput').value = '';
+            }
+            document.getElementById('recipeBackdrop').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePanel() {
+            document.getElementById('recipeBackdrop').classList.remove('open');
+            document.body.style.overflow = '';
+            document.getElementById('searchDropdown').classList.remove('open');
+            document.getElementById('amountPrompt')?.remove();
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closePanel();
+                document.getElementById('amountPrompt')?.remove(); pendingItem = null;
+            }
+        });
+
+        /* ── Search & amount (same logic as Index) ── */
+        const selectedItems = [];
+        let pendingItem = null, searchTimer = null;
+
+        function onSearchInput(val) {
+            clearTimeout(searchTimer);
+            const dd = document.getElementById('searchDropdown');
+            const sp = document.getElementById('searchSpinner');
+            if (!val.trim()) { dd.classList.remove('open'); return; }
+            sp.classList.add('active');
+            searchTimer = setTimeout(() => fetchItems(val.trim()), 320);
+        }
+        async function fetchItems(q) {
+            const dd = document.getElementById('searchDropdown'), sp = document.getElementById('searchSpinner');
+            try {
+                const data = await (await fetch(`/Diet/SearchItems?q=${encodeURIComponent(q)}`)).json();
+                sp.classList.remove('active'); renderDropdown(data);
+            } catch { sp.classList.remove('active'); dd.innerHTML='<div class="search-empty">Error.</div>'; dd.classList.add('open'); }
+        }
+        function renderDropdown(items) {
+            const dd = document.getElementById('searchDropdown');
+            if (!items.length) { dd.innerHTML='<div class="search-empty">No items found.</div>'; dd.classList.add('open'); return; }
+            dd.innerHTML = items.map(it => `<div class="search-item" onclick='pickItem(${JSON.stringify(it)})'><span class="si-name">${escHtml(it.name)}</span><span class="si-cal">${it.calories} kcal · ${it.amount||100}g</span></div>`).join('');
+            dd.classList.add('open');
+        }
+        function pickItem(item) {
+            document.getElementById('searchDropdown').classList.remove('open');
+            document.getElementById('itemSearch').value = '';
+            showAmountPrompt(item, !!selectedItems.find(i=>i.iid===item.iid));
+        }
+        function showAmountPrompt(item, isEdit) {
+            pendingItem = item;
+            const base = item.amount || 100;
+            document.getElementById('amountPrompt')?.remove();
+            const p = document.createElement('div'); p.className='amount-prompt'; p.id='amountPrompt';
+            p.innerHTML = `<div class="amount-prompt-label">How much <span>${escHtml(item.name)}</span>?<div style="font-size:.72rem;color:var(--muted);margin-top:2px">Base ${base}g — nutrients scale proportionally.</div></div>
+                <input type="number" id="amountInput" placeholder="${base}" min="1" value="${isEdit?(selectedItems.find(i=>i.iid===item.iid)?.enteredAmount||base):base}" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAmount();}" />
+                <span class="amount-prompt-unit">g</span>
+                <button type="button" class="btn-confirm" onclick="confirmAmount()">Add ✓</button>`;
+            document.getElementById('recipeSearchWrap').insertAdjacentElement('afterend', p);
+            setTimeout(() => document.getElementById('amountInput')?.focus(), 50);
+        }
+        function confirmAmount() {
+            if (!pendingItem) return;
+            const entered = parseFloat(document.getElementById('amountInput')?.value) || (pendingItem.amount||100);
+            const ratio = entered / (pendingItem.amount||100);
+            const scaled = { calories:Math.round((pendingItem.calories||0)*ratio), protein:Math.round((pendingItem.protein||0)*ratio), carbs:Math.round((pendingItem.carbs||0)*ratio), satFat:Math.round((pendingItem.satFat||0)*ratio), unsatFat:Math.round((pendingItem.unsatFat||0)*ratio), fiber:Math.round((pendingItem.fiber||0)*ratio), sugar:Math.round((pendingItem.sugar||0)*ratio) };
+            const ex = selectedItems.find(i=>i.iid===pendingItem.iid);
+            if (ex) Object.assign(ex, scaled, {enteredAmount:entered});
+            else selectedItems.push({...pendingItem,...scaled,enteredAmount:entered});
+            pendingItem = null; document.getElementById('amountPrompt')?.remove(); updateUI();
+        }
+        function removeItem(iid) { selectedItems.splice(selectedItems.findIndex(i=>i.iid===iid),1); updateUI(); }
+        function updateUI() {
+            const t = selectedItems.reduce((a,it)=>{ a.calories+=it.calories||0; a.protein+=it.protein||0; a.carbs+=it.carbs||0; a.satFat+=it.satFat||0; a.unsatFat+=it.unsatFat||0; a.fiber+=it.fiber||0; a.sugar+=it.sugar||0; return a; },{calories:0,protein:0,carbs:0,satFat:0,unsatFat:0,fiber:0,sugar:0});
+            setText('nsCalories',t.calories); setText('nsProtein',t.protein); setText('nsCarbs',t.carbs); setText('nsFat',t.satFat+t.unsatFat);
+            const list = document.getElementById('selectedList');
+            if (!selectedItems.length) { list.innerHTML='<span style="font-size:.82rem;color:var(--muted)">No items added yet.</span>'; return; }
+            list.innerHTML = selectedItems.map(it=>`<div class="selected-chip"><div class="chip-left"><div class="chip-dot"></div><span class="chip-name">${escHtml(it.name)}</span><span class="chip-badge">${it.enteredAmount}g</span><span class="chip-macros">${it.calories} kcal · ${it.protein}g P · ${it.carbs}g C</span></div><button type="button" class="chip-remove" onclick="removeItem(${it.iid})">✕</button></div>`).join('');
+        }
+        function resetTotals() { ['nsCalories','nsProtein','nsCarbs','nsFat'].forEach(id=>setText(id,'0')); }
+        function syncFields() {
+            if (pendingItem) confirmAmount();
+            const t = selectedItems.reduce((a,it)=>{ a.calories+=it.calories||0; a.protein+=it.protein||0; a.carbs+=it.carbs||0; a.satFat+=it.satFat||0; a.unsatFat+=it.unsatFat||0; a.fiber+=it.fiber||0; a.sugar+=it.sugar||0; return a; },{calories:0,protein:0,carbs:0,satFat:0,unsatFat:0,fiber:0,sugar:0});
+            setVal('rCalories',t.calories); setVal('rProtein',t.protein); setVal('rCarbs',t.carbs);
+            setVal('rSatFat',t.satFat); setVal('rUnsatFat',t.unsatFat); setVal('rFiber',t.fiber); setVal('rSugar',t.sugar);
+            setVal('rItemIds',selectedItems.map(i=>i.iid).join(','));
+        }
+        document.addEventListener('click', e => { if (!e.target.closest('.search-wrap') && !e.target.closest('.amount-prompt')) document.getElementById('searchDropdown').classList.remove('open'); });
+        function filterCards(q) { document.querySelectorAll('.recipe-card').forEach(c=>{ c.style.display=c.dataset.name.includes(q.toLowerCase())?'':'none'; }); }
+        function setText(id,v){ const el=document.getElementById(id); if(el)el.textContent=v; }
+        function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v; }
+        function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    </script>
+}

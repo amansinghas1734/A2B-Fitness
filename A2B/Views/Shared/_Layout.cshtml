@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — A2B</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0b0e0f;
+            --surface: #131718;
+            --border: #232a2c;
+            --lime: #c8f135;
+            --lime-10: rgba(200,241,53,.10);
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app-nav {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 48px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(11,14,15,.93);
+            backdrop-filter: blur(14px);
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--lime);
+            letter-spacing: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            font-size: 0.875rem;
+            align-items: center;
+        }
+
+            .nav-links > a, .nav-trigger {
+                padding: 7px 14px;
+                border-radius: 7px;
+                color: var(--muted);
+                transition: color .2s, background .2s;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+                .nav-links > a:hover, .nav-links > a.active {
+                    color: var(--white);
+                    background: rgba(255,255,255,.06);
+                }
+
+                .nav-links > a.active {
+                    color: var(--lime);
+                }
+
+        /* Hover dropdown */
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-trigger {
+            cursor: default;
+            background: none;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+        }
+
+            .nav-trigger:hover, .nav-dropdown:hover .nav-trigger {
+                color: var(--white);
+                background: rgba(255,255,255,.06);
+            }
+
+            .nav-trigger.active {
+                color: var(--lime);
+            }
+
+            .nav-trigger .chev {
+                font-size: .6rem;
+                opacity: .5;
+                transition: transform .2s;
+            }
+
+        .nav-dropdown:hover .chev {
+            transform: rotate(180deg);
+        }
+
+        .nav-sub {
+            position: absolute;
+            top: calc(100% + 2px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-4px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            min-width: 182px;
+            box-shadow: 0 16px 48px rgba(0,0,0,.55);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .18s, transform .18s;
+        }
+
+        .nav-dropdown:hover .nav-sub {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .nav-sub a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: .85rem;
+            color: var(--muted);
+            transition: background .15s, color .15s;
+        }
+
+            .nav-sub a:hover {
+                background: var(--lime-10);
+                color: var(--white);
+            }
+
+            .nav-sub a.active {
+                color: var(--lime);
+            }
+
+        .sub-icon {
+            width: 20px;
+            text-align: center;
+            font-size: .95rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-user {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+
+            .btn-logout:hover {
+                border-color: #ff5f5f;
+                color: #ff5f5f;
+            }
+
+        .app-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 48px 48px;
+        }
+
+        @@media (max-width: 768px) {
+            .app-nav {
+                padding: 14px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .app-main {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    @{
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+    }
+    <nav class="app-nav">
+        <a href="/" class="nav-logo">A2B</a>
+        <div class="nav-links">
+            <a href="/Diet" class="@(action == "Index" && ctrl == "Diet" ? "active" : "")">Dashboard</a>
+            <a href="/Diet/Items" class="@(action == "Items" ? "active" : "")">Items</a>
+            <a href="/Diet/Recipes" class="@(action == "Recipes" ? "active" : "")">Recipes</a>
+            <div class="nav-dropdown">
+                <button class="nav-trigger @(action is "TodaysDiet" or "TodaysWorkout" ? "active" : "")">
+                    Today's Log <span class="chev">▾</span>
+                </button>
+                <div class="nav-sub">
+                    <a href="/Diet/TodaysDiet" class="@(action == "TodaysDiet" ? "active" : "")"><span class="sub-icon">🥗</span>Today's Diet</a>
+                    <a href="/Diet/TodaysWorkout" class="@(action == "TodaysWorkout" ? "active" : "")"><span class="sub-icon">💪</span>Today's Workout</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="nav-user">👋 @(User.FindFirst("FullName")?.Value ?? User.Identity.Name)</span>
+                <form method="post" action="/Home/Logout" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-logout">Log out</button>
+                </form>
+            }
+        </div>
+    </nav>
+    <main class="app-main">
+        @RenderBody()
+    </main>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

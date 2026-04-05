@@ -1,0 +1,596 @@
+﻿@model List<A2B.Models.Item>
+@{
+    ViewData["Title"] = "My Items";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --lime: #c8f135;
+            --lime-10: rgba(200,241,53,.10);
+            --lime-20: rgba(200,241,53,.20);
+            --bg: #0b0e0f;
+            --surf: #131718;
+            --surf2: #1a1f21;
+            --border: #232a2c;
+            --border2: #2d3537;
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+            --danger: #ff6b6b;
+            --rad: 14px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+        }
+
+            .page-header h1 {
+                font-family: 'Bebas Neue',sans-serif;
+                font-size: clamp(2rem,4vw,3rem);
+                letter-spacing: 1px;
+            }
+
+                .page-header h1 span {
+                    color: var(--lime);
+                }
+
+        /* Add btn */
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 22px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+            .btn-add:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+            }
+
+        /* Search bar */
+        .list-search {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+            .list-search input {
+                width: 100%;
+                background: var(--surf);
+                border: 1px solid var(--border2);
+                border-radius: 9px;
+                padding: 11px 14px 11px 40px;
+                color: var(--white);
+                font-family: 'DM Sans',sans-serif;
+                font-size: .9rem;
+                outline: none;
+                transition: border-color .2s;
+            }
+
+                .list-search input:focus {
+                    border-color: var(--lime);
+                }
+
+        .list-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        /* Table */
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .item-table th {
+                text-align: left;
+                font-size: .7rem;
+                letter-spacing: 1.2px;
+                text-transform: uppercase;
+                color: var(--muted);
+                padding: 0 14px 12px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .item-table td {
+                padding: 14px;
+                border-bottom: 1px solid var(--border);
+                font-size: .88rem;
+                vertical-align: middle;
+            }
+
+            .item-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .item-table tbody tr {
+                transition: background .15s;
+            }
+
+                .item-table tbody tr:hover {
+                    background: rgba(255,255,255,.025);
+                }
+
+        .macro-pill {
+            display: inline-block;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 5px;
+            padding: 2px 8px;
+            font-size: .72rem;
+            color: var(--muted);
+            margin: 1px;
+        }
+
+            .macro-pill span {
+                color: var(--white);
+                font-weight: 500;
+            }
+
+        .td-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 7px;
+            color: var(--muted);
+            padding: 6px 12px;
+            font-size: .8rem;
+            cursor: pointer;
+            font-family: 'DM Sans',sans-serif;
+            transition: all .18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .btn-icon:hover {
+                border-color: var(--lime);
+                color: var(--lime);
+            }
+
+            .btn-icon.danger:hover {
+                border-color: var(--danger);
+                color: var(--danger);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+            .empty-state div {
+                font-size: 2.5rem;
+                margin-bottom: 12px;
+            }
+
+            .empty-state p {
+                font-size: .9rem;
+            }
+
+        /* ── SLIDE PANEL (shared with index) ── */
+        .panel-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0,0,0,.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: flex-start;
+            justify-content: flex-end;
+        }
+
+            .panel-backdrop.open {
+                display: flex;
+            }
+
+        .side-panel {
+            width: min(560px,100vw);
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--surf);
+            border-left: 1px solid var(--border);
+            padding: 36px 36px 60px;
+            position: relative;
+            animation: slideIn .3s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        .panel-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            color: var(--muted);
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color .2s,border-color .2s;
+        }
+
+            .panel-close:hover {
+                color: var(--white);
+                border-color: var(--white);
+            }
+
+        .panel-logo {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.1rem;
+            color: var(--lime);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .panel-title {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-full {
+            grid-column: 1/-1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input[type=text], input[type=number], input[type=file] {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--white);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: var(--lime);
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0 18px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+            .form-divider::before, .form-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border2);
+            }
+
+        .nutrient-row {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 10px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: background .2s,transform .2s;
+        }
+
+            .btn-submit:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+            }
+
+        .alert {
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: .84rem;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: var(--lime-10);
+            border: 1px solid var(--lime-20);
+            color: var(--lime);
+        }
+
+        .alert-danger {
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: var(--danger);
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed var(--border2);
+            border-radius: 10px;
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .2s,background .2s;
+            background: var(--bg);
+            position: relative;
+        }
+
+            .upload-zone:hover {
+                border-color: var(--lime);
+                background: var(--lime-10);
+            }
+
+            .upload-zone input[type=file] {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                cursor: pointer;
+                border: none;
+                padding: 0;
+            }
+
+        .upload-preview {
+            display: none;
+            margin-top: 10px;
+        }
+
+            .upload-preview img {
+                max-height: 100px;
+                border-radius: 8px;
+                border: 1px solid var(--border2);
+            }
+    </style>
+}
+
+<div class="page-header">
+    <div>
+        <h1>MY <span>ITEMS</span></h1>
+        <p style="color:var(--muted);font-size:.88rem;margin-top:5px">@Model.Count item@(Model.Count == 1 ? "" : "s") in your library</p>
+    </div>
+    <button class="btn-add" onclick="openPanel()">＋ Add Item</button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="list-search">
+    <span class="list-search-icon">🔍</span>
+    <input type="text" id="tableSearch" placeholder="Filter items by name…" oninput="filterTable(this.value)" />
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div>🥩</div>
+        <p>No items yet. Add your first food item to get started.</p>
+    </div>
+}
+else
+{
+    <table class="item-table" id="itemTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Serving</th>
+                <th>Calories</th>
+                <th>Macros</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr data-name="@item.Name?.ToLower()">
+                    <td style="font-weight:500">@item.Name</td>
+                    <td style="color:var(--muted)">@(item.Amount.HasValue ? $"{item.Amount}g" : "—")</td>
+                    <td><strong style="color:var(--lime)">@item.Calories</strong> kcal</td>
+                    <td>
+                        <span class="macro-pill">P <span>@item.Protein g</span></span>
+                        <span class="macro-pill">C <span>@item.Carbs g</span></span>
+                        <span class="macro-pill">F <span>@((item.SatFat ?? 0) + (item.UnsatFat ?? 0)) g</span></span>
+                    </td>
+                    <td>
+                        <div class="td-actions">
+                            <button class="btn-icon" onclick="openEdit(@item.Iid,'@Html.Raw(item.Name?.Replace("'", "\\'") ?? "")','@item.Calories','@item.Protein','@item.Carbs','@item.SatFat','@item.UnsatFat','@item.Fiber','@item.Sugar','@item.Amount')">✏️ Edit</button>
+                            <form method="post" action="/Diet/DeleteItem" style="display:inline" onsubmit="return confirm('Delete @Html.Raw(item.Name?.Replace("'","\\'")??"")? This cannot be undone.')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="iid" value="@item.Iid" />
+                                <button type="submit" class="btn-icon danger">🗑 Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<!-- ── ADD / EDIT PANEL ── -->
+<div class="panel-backdrop" id="itemBackdrop" onclick="if(event.target.id==='itemBackdrop')closePanel()">
+    <div class="side-panel">
+        <button class="panel-close" onclick="closePanel()">✕</button>
+        <div class="panel-logo">A2B</div>
+        <h2 class="panel-title" id="panelTitle">ADD ITEM</h2>
+        <p class="panel-sub" id="panelSub">Fill in nutritional details.</p>
+
+        <form method="post" id="itemForm" action="/Diet/AddItem" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ReturnUrl" value="/Diet/Items" />
+            <input type="hidden" name="Iid" id="fIid" value="0" />
+
+            <div class="form-group" style="margin-bottom:18px" id="photoGroup">
+                <label>Photo <span style="color:var(--lime);text-transform:none;letter-spacing:0;font-style:italic">(optional — ML recognition)</span></label>
+                <div class="upload-zone">
+                    <input type="file" name="Photo" id="photoInput" accept="image/*" onchange="previewPhoto(this)" />
+                    <div id="uploadPrompt">📷 <strong>Click or drag</strong> to upload · JPG/PNG/WEBP max 5 MB</div>
+                    <div class="upload-preview" id="uploadPreview"><img id="previewImg" src="" alt="" /></div>
+                </div>
+            </div>
+
+            <div class="form-divider">Basic Info</div>
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label>Item Name *</label>
+                    <input type="text" name="Name" id="fName" placeholder="e.g. Grilled Chicken" required />
+                </div>
+                <div class="form-group">
+                    <label>Serving (g/ml)</label>
+                    <input type="number" name="Amount" id="fAmount" placeholder="100" min="1" />
+                </div>
+                <div class="form-group">
+                    <label>Calories (kcal) *</label>
+                    <input type="number" name="Calories" id="fCalories" placeholder="165" min="0" required />
+                </div>
+            </div>
+            <div class="form-divider">Macros</div>
+            <div class="nutrient-row">
+                <div class="form-group"><label>Protein g</label><input type="number" name="Protein" id="fProtein" min="0" placeholder="0" /></div>
+                <div class="form-group"><label>Carbs g</label>  <input type="number" name="Carbs" id="fCarbs" min="0" placeholder="0" /></div>
+                <div class="form-group"><label>Sat Fat g</label><input type="number" name="SatFat" id="fSatFat" min="0" placeholder="0" /></div>
+                <div class="form-group"><label>Unsat Fat g</label><input type="number" name="UnsatFat" id="fUnsatFat" min="0" placeholder="0" /></div>
+            </div>
+            <div class="nutrient-row" style="margin-top:10px">
+                <div class="form-group"><label>Fiber g</label><input type="number" name="Fiber" id="fFiber" min="0" placeholder="0" /></div>
+                <div class="form-group"><label>Sugar g</label><input type="number" name="Sugar" id="fSugar" min="0" placeholder="0" /></div>
+            </div>
+            <button type="submit" class="btn-submit" id="panelSubmit">✦ Save Item</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openPanel() {
+            // reset to Add mode
+            document.getElementById('panelTitle').textContent = 'ADD ITEM';
+            document.getElementById('panelSub').textContent   = 'Fill in nutritional details.';
+            document.getElementById('panelSubmit').textContent = '✦ Save Item';
+            document.getElementById('itemForm').action = '/Diet/AddItem';
+            ['fIid','fName','fAmount','fCalories','fProtein','fCarbs','fSatFat','fUnsatFat','fFiber','fSugar']
+                .forEach(id => document.getElementById(id).value = id==='fIid'?'0':'');
+            document.getElementById('itemBackdrop').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openEdit(iid, name, cal, protein, carbs, satfat, unsatfat, fiber, sugar, amount) {
+            document.getElementById('panelTitle').textContent  = 'EDIT ITEM';
+            document.getElementById('panelSub').textContent    = 'Update the details below.';
+            document.getElementById('panelSubmit').textContent = '✦ Update Item';
+            document.getElementById('itemForm').action = '/Diet/EditItem';
+            document.getElementById('fIid').value      = iid;
+            document.getElementById('fName').value     = name;
+            document.getElementById('fCalories').value = cal     || '';
+            document.getElementById('fProtein').value  = protein || '';
+            document.getElementById('fCarbs').value    = carbs   || '';
+            document.getElementById('fSatFat').value   = satfat  || '';
+            document.getElementById('fUnsatFat').value = unsatfat|| '';
+            document.getElementById('fFiber').value    = fiber   || '';
+            document.getElementById('fSugar').value    = sugar   || '';
+            document.getElementById('fAmount').value   = amount  || '';
+            document.getElementById('photoGroup').style.display = 'none';
+            document.getElementById('itemBackdrop').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePanel() {
+            document.getElementById('itemBackdrop').classList.remove('open');
+            document.body.style.overflow = '';
+            document.getElementById('photoGroup').style.display = 'block';
+        }
+
+        document.addEventListener('keydown', e => { if (e.key==='Escape') closePanel(); });
+
+        function previewPhoto(input) {
+            const file = input.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                document.getElementById('previewImg').src = ev.target.result;
+                document.getElementById('uploadPrompt').style.display = 'none';
+                document.getElementById('uploadPreview').style.display = 'block';
+            };
+            r.readAsDataURL(file);
+        }
+
+        function filterTable(q) {
+            document.querySelectorAll('#itemTable tbody tr').forEach(tr => {
+                tr.style.display = tr.dataset.name.includes(q.toLowerCase()) ? '' : 'none';
+            });
+        }
+    </script>
+}

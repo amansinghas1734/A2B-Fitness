@@ -1,0 +1,727 @@
+﻿@{
+    ViewData["Title"] = "A2B — Track Your Journey";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+    @if (TempData["Error"] != null || TempData["SignupError"] != null || TempData["Success"] != null)
+    {
+        <script>
+            window.__OPEN_MODAL__ = "@(TempData["OpenModal"] ?? "")";
+        </script>
+    }
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0b0e0f;
+            --surface: #131718;
+            --border: #232a2c;
+            --lime: #c8f135;
+            --lime-dim: #a3c72a;
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+            --danger: #ff5f5f;
+            --radius: 14px;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+            /* ── NOISE OVERLAY ── */
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+                pointer-events: none;
+            }
+
+        /* ── HEADER ── */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 48px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(11,14,15,0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 4px;
+            color: var(--lime);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--border);
+        }
+
+            .btn-ghost:hover {
+                border-color: var(--lime);
+                color: var(--lime);
+            }
+
+        .btn-primary {
+            background: var(--lime);
+            color: #0b0e0f;
+            font-weight: 600;
+        }
+
+            .btn-primary:hover {
+                background: var(--lime-dim);
+                transform: translateY(-1px);
+                box-shadow: 0 6px 24px rgba(200,241,53,.25);
+            }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 48px 80px;
+            overflow: hidden;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200,241,53,.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(200,241,53,.08);
+            border: 1px solid rgba(200,241,53,.2);
+            color: var(--lime);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+            animation: fadeUp .8s ease both;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 11vw, 9rem);
+            line-height: .92;
+            letter-spacing: 2px;
+            text-align: center;
+            animation: fadeUp .8s .15s ease both;
+        }
+
+            .hero-title span {
+                color: var(--lime);
+            }
+
+        .hero-sub {
+            max-width: 520px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-top: 24px;
+            animation: fadeUp .8s .3s ease both;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 14px;
+            margin-top: 44px;
+            animation: fadeUp .8s .45s ease both;
+        }
+
+        .btn-hero {
+            padding: 14px 36px;
+            font-size: 1rem;
+            border-radius: 10px;
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            display: flex;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-top: 80px;
+            width: 100%;
+            max-width: 780px;
+            animation: fadeUp .8s .6s ease both;
+        }
+
+        .stat {
+            flex: 1;
+            padding: 24px 28px;
+            border-right: 1px solid var(--border);
+        }
+
+            .stat:last-child {
+                border-right: none;
+            }
+
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.4rem;
+            color: var(--lime);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ── FEATURES ── */
+        .section {
+            padding: 100px 48px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--lime);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            line-height: 1;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 52px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            transition: border-color .25s, transform .25s;
+        }
+
+            .feature-card:hover {
+                border-color: var(--lime);
+                transform: translateY(-4px);
+            }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(200,241,53,.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            font-size: 0.875rem;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        /* ── MODAL OVERLAY ── */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0,0,0,.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+            .overlay.open {
+                display: flex;
+            }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            animation: modalIn .35s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: background .2s, color .2s;
+        }
+
+            .modal-close:hover {
+                background: var(--border);
+                color: var(--white);
+            }
+
+        .modal-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: var(--lime);
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .modal-sub {
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            letter-spacing: .5px;
+            color: var(--muted);
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        input[type=text], input[type=email], input[type=password], input[type=number] {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color .2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--lime);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 13px;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+
+        .modal-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+            .modal-footer a {
+                color: var(--lime);
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+                .modal-footer a:hover {
+                    text-decoration: underline;
+                }
+
+        .alert {
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+        }
+
+        .alert-danger {
+            background: rgba(255,95,95,.1);
+            border: 1px solid rgba(255,95,95,.3);
+            color: var(--danger);
+        }
+
+        .alert-success {
+            background: rgba(200,241,53,.1);
+            border: 1px solid rgba(200,241,53,.3);
+            color: var(--lime);
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+            .divider::before, .divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border);
+            }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 32px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 0.82rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        
+
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        }
+
+        @@media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            .hero {
+                padding: 100px 20px 60px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+            }
+
+            .stat {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+                .stat:last-child {
+                    border-bottom: none;
+                }
+
+            footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── HEADER ── -->
+    <header>
+        <div class="logo">A2B</div>
+        <nav class="header-nav">
+            <button class="btn btn-ghost" onclick="openModal('login')">Log In</button>
+            <button class="btn btn-primary" onclick="openModal('signup')">Get Started</button>
+        </nav>
+    </header>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-badge">🥦 Calorie & Diet Tracker</div>
+        <h1 class="hero-title">FUEL YOUR<br /><span>BEST SELF</span></h1>
+        <p class="hero-sub">Track calories, build custom recipes, and stay on top of your daily nutrition — all in one clean dashboard.</p>
+        <div class="hero-cta">
+            <button class="btn btn-primary btn-hero" onclick="openModal('signup')">Start for Free</button>
+            <button class="btn btn-ghost btn-hero" onclick="openModal('login')">I have an account</button>
+        </div>
+        <div class="stats-bar">
+            <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Food Items</div></div>
+            <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free to Use</div></div>
+            <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Custom Recipes</div></div>
+        </div>
+    </section>
+
+    <!-- ── FEATURES ── -->
+    <div class="section">
+        <p class="section-label">What's inside</p>
+        <h2 class="section-title">EVERYTHING YOU<br />NEED TO TRACK</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🍽️</div>
+                <div class="feature-title">Daily Diet Log</div>
+                <div class="feature-desc">Log every meal and snack with accurate calorie counts. See your daily totals at a glance.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📖</div>
+                <div class="feature-title">Custom Recipes</div>
+                <div class="feature-desc">Build and save your own recipes. Auto-calculates nutritional values from your ingredients.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🥩</div>
+                <div class="feature-title">Food Item Library</div>
+                <div class="feature-desc">Add and manage food items with complete macros — protein, carbs, fat, and calories.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚖️</div>
+                <div class="feature-title">Weight Targets</div>
+                <div class="feature-desc">Set your current and target weight. Track your fat percentage and BMI over time.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💪</div>
+                <div class="feature-title">Workout Tracking</div>
+                <div class="feature-desc">Log today's workouts alongside your diet to get a complete picture of your energy balance.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">Progress Insights</div>
+                <div class="feature-desc">Visual breakdowns of your caloric intake and macro splits to keep you on course.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+        <div class="logo" style="font-size:1.2rem">A2B</div>
+        <span>© @DateTime.Now.Year A2B Fitness. All rights reserved.</span>
+    </footer>
+
+    <!-- ══════════════ LOGIN MODAL ══════════════ -->
+    <div class="overlay" id="loginOverlay" onclick="closeOnOverlay(event,'loginOverlay')">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+            <button class="modal-close" onclick="closeModal('login')" aria-label="Close">✕</button>
+            <div class="modal-logo">A2B</div>
+            <h2 class="modal-title" id="loginTitle">Welcome back</h2>
+            <p class="modal-sub">Log in to continue your journey.</p>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            <form method="post" action="/Home/Login">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" name="Username" placeholder="Enter your Username" required />
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="Password" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Log In</button>
+            </form>
+
+            <div class="modal-footer">
+                No account? <a href="#" onclick="switchModal('login','signup')">Sign up free</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ SIGNUP MODAL ══════════════ -->
+    <div class="overlay" id="signupOverlay" onclick="closeOnOverlay(event,'signupOverlay')">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+            <button class="modal-close" onclick="closeModal('signup')" aria-label="Close">✕</button>
+            <div class="modal-logo">A2B</div>
+            <h2 class="modal-title" id="signupTitle">Create account</h2>
+            <p class="modal-sub">Start tracking your nutrition today.</p>
+
+            @if (TempData["SignupError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["SignupError"]</div>
+            }
+
+            <form method="post" action="/Home/Signup">
+                @Html.AntiForgeryToken()
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" name="Name" placeholder="Aman Singh" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="signupUsername">Username</label>
+                        <input type="text" id="signupUsername" name="Username" placeholder="amansingh_04" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" name="Email" placeholder="aman@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" name="Password" placeholder="Min. 6 characters" required minlength="6" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupAge">Age</label>
+                        <input type="number" id="signupAge" name="Age" placeholder="25" min="10" max="100" />
+                    </div>
+                    <div class="form-group">
+                        <label for="signupHeight">Height (cm)</label>
+                        <input type="number" id="signupHeight" name="Height" placeholder="170" min="100" max="250" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupCurrWeight">Current Weight (kg)</label>
+                        <input type="number" id="signupCurrWeight" name="CurrWeight" placeholder="70" min="30" max="300" />
+                    </div>
+                    <div class="form-group">
+                        <label for="signupTarWeight">Target Weight (kg)</label>
+                        <input type="number" id="signupTarWeight" name="TarWeight" placeholder="65" min="30" max="300" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+
+            <div class="modal-footer">
+                Already have an account? <a href="#" onclick="switchModal('signup','login')">Log in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(type) {
+            document.getElementById(type + 'Overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(type) {
+            document.getElementById(type + 'Overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function switchModal(from, to) {
+            closeModal(from); openModal(to);
+        }
+        function closeOnOverlay(e, id) {
+            if (e.target.id === id) closeModal(id.replace('Overlay',''));
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal('login'); closeModal('signup');
+            }
+        });
+        // Re-open modal if server returned errors
+        const openTarget = (typeof __OPEN_MODAL__ !== 'undefined') ? __OPEN_MODAL__ : '';
+        if (openTarget) openModal(openTarget);
+    </script>
+
+</body>
+</html>

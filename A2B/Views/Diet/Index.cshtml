@@ -1,0 +1,1179 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* ── TOKENS ──────────────────────────────────────────────── */
+        :root {
+            --lime: #c8f135;
+            --lime-10: rgba(200,241,53,.10);
+            --lime-20: rgba(200,241,53,.20);
+            --bg: #0b0e0f;
+            --surf: #131718;
+            --surf2: #1a1f21;
+            --border: #232a2c;
+            --border2: #2d3537;
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+            --danger: #ff6b6b;
+            --warn: #ffb347;
+            --rad: 14px;
+        }
+
+        /* ── PAGE ───────────────────────────────────────────────── */
+        .dash-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+            .dash-header h1 {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: clamp(2.4rem, 5vw, 3.6rem);
+                line-height: 1;
+                letter-spacing: 1px;
+            }
+
+                .dash-header h1 span {
+                    color: var(--lime);
+                }
+
+        .dash-subtitle {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-top: 6px;
+        }
+
+        /* ── CTA CARDS ──────────────────────────────────────────── */
+        .cta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .cta-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: var(--rad);
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: border-color .22s, transform .22s, box-shadow .22s;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .cta-card::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: var(--lime-10);
+                opacity: 0;
+                transition: opacity .22s;
+            }
+
+            .cta-card:hover {
+                border-color: var(--lime);
+                transform: translateY(-3px);
+                box-shadow: 0 8px 32px rgba(200,241,53,.12);
+            }
+
+                .cta-card:hover::before {
+                    opacity: 1;
+                }
+
+        .cta-icon {
+            font-size: 2.4rem;
+        }
+
+        .cta-text h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .cta-text p {
+            font-size: .82rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .cta-arrow {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--lime-10);
+            border: 1px solid var(--lime-20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--lime);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: background .22s;
+        }
+
+        .cta-card:hover .cta-arrow {
+            background: var(--lime);
+            color: #0b0e0f;
+        }
+
+        /* ── SLIDE PANELS ───────────────────────────────────────── */
+        .panel-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0,0,0,.7);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: flex-start;
+            justify-content: flex-end;
+        }
+
+            .panel-backdrop.open {
+                display: flex;
+            }
+
+        .side-panel {
+            width: min(580px, 100vw);
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--surf);
+            border-left: 1px solid var(--border);
+            padding: 36px 36px 60px;
+            animation: slideIn .32s cubic-bezier(.16,1,.3,1) both;
+            position: relative;
+        }
+
+        .panel-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            color: var(--muted);
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color .2s, border-color .2s;
+        }
+
+            .panel-close:hover {
+                color: var(--white);
+                border-color: var(--white);
+            }
+
+        .panel-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            color: var(--lime);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .panel-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        /* ── FORMS ──────────────────────────────────────────────── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input[type=text], input[type=number], input[type=file], textarea, select {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+            input:focus, textarea:focus, select:focus {
+                border-color: var(--lime);
+            }
+
+        input[type=file] {
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed var(--border2);
+            border-radius: 10px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            background: var(--bg);
+            position: relative;
+        }
+
+            .upload-zone:hover, .upload-zone.dragover {
+                border-color: var(--lime);
+                background: var(--lime-10);
+            }
+
+            .upload-zone input[type=file] {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                cursor: pointer;
+                border: none;
+                padding: 0;
+            }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            font-size: .85rem;
+            color: var(--muted);
+        }
+
+            .upload-text strong {
+                color: var(--lime);
+            }
+
+        .upload-preview {
+            display: none;
+            margin-top: 12px;
+        }
+
+            .upload-preview img {
+                max-height: 120px;
+                border-radius: 8px;
+                border: 1px solid var(--border2);
+            }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 20px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+            .form-divider::before, .form-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border2);
+            }
+
+        /* Nutrient row */
+        .nutrient-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .nutrient-mini label {
+            font-size: .68rem;
+        }
+
+        /* Submit btn */
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: background .2s, transform .2s, box-shadow .2s;
+        }
+
+            .btn-submit:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 24px rgba(200,241,53,.25);
+            }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .btn-secondary:hover {
+                border-color: var(--lime);
+                color: var(--lime);
+            }
+
+        /* ── RECIPE PANEL SPECIFICS ─────────────────────────────── */
+        /* Nutrient summary box */
+        .nutrient-summary {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: var(--rad);
+            padding: 20px 22px;
+            margin-bottom: 28px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .ns-label {
+            font-size: .68rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--lime);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .ns-label::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--lime-20);
+            }
+
+        .ns-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .ns-item {
+            text-align: center;
+        }
+
+        .ns-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: var(--lime);
+            line-height: 1;
+        }
+
+        .ns-unit {
+            font-size: .65rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .ns-divider {
+            width: 1px;
+            background: var(--border2);
+        }
+
+        /* Search */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+            .search-wrap input {
+                padding-left: 38px;
+            }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: .95rem;
+            pointer-events: none;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            box-shadow: 0 12px 40px rgba(0,0,0,.5);
+            display: none;
+        }
+
+            .search-dropdown.open {
+                display: block;
+            }
+
+        .search-item {
+            padding: 11px 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+
+            .search-item:last-child {
+                border-bottom: none;
+            }
+
+            .search-item:hover {
+                background: var(--lime-10);
+            }
+
+        .si-name {
+            font-size: .9rem;
+        }
+
+        .si-cal {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        .search-empty {
+            padding: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        /* Selected items list */
+        .selected-label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 18px 0 10px;
+        }
+
+        .selected-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 24px;
+        }
+
+        .selected-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 10px 14px;
+            animation: chipIn .2s ease both;
+        }
+        
+
+        .chip-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chip-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--lime);
+            flex-shrink: 0;
+        }
+
+        .chip-name {
+            font-size: .88rem;
+        }
+
+        .chip-macros {
+            font-size: .72rem;
+            color: var(--muted);
+            margin-left: 4px;
+        }
+
+        .chip-remove {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: .95rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s, color .15s;
+            flex-shrink: 0;
+        }
+
+            .chip-remove:hover {
+                background: rgba(255,107,107,.12);
+                color: var(--danger);
+            }
+
+        /* Amount prompt — shown inline after selecting an item from dropdown */
+        .amount-prompt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--lime-20);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 8px;
+            animation: chipIn .2s ease both;
+        }
+
+        .amount-prompt-label {
+            font-size: .82rem;
+            color: var(--white);
+            flex: 1;
+            line-height: 1.4;
+        }
+
+            .amount-prompt-label span {
+                color: var(--lime);
+                font-weight: 500;
+            }
+
+        .amount-prompt input {
+            width: 90px;
+            flex-shrink: 0;
+            padding: 8px 10px;
+            font-size: .88rem;
+            text-align: center;
+        }
+
+        .amount-prompt-unit {
+            font-size: .78rem;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .btn-confirm-amount {
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .18s;
+        }
+
+            .btn-confirm-amount:hover {
+                background: #a3c72a;
+            }
+
+        /* Chip amount badge */
+        .chip-amount-badge {
+            font-size: .72rem;
+            color: var(--muted);
+            background: var(--surf2);
+            border: 1px solid var(--border2);
+            border-radius: 5px;
+            padding: 2px 7px;
+            flex-shrink: 0;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border2);
+            border-top-color: var(--lime);
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            display: none;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+            .spinner.active {
+                display: block;
+            }
+
+        /* Alert */
+        .alert {
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: .84rem;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: var(--lime-10);
+            border: 1px solid var(--lime-20);
+            color: var(--lime);
+        }
+
+        .alert-danger {
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: var(--danger);
+        }
+
+        /* ── RESPONSIVE ─────────────────────────────────────────── */
+        @@media (max-width: 640px) {
+            .cta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nutrient-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .ns-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .side-panel {
+                padding: 28px 20px 60px;
+            }
+        }
+    </style>
+}
+
+<!-- ═══════════════════════════════════════════════════════
+     DASHBOARD HEADER
+═══════════════════════════════════════════════════════ -->
+<div class="dash-header">
+    <div>
+        <h1>YOUR <span>DASHBOARD</span></h1>
+        <p class="dash-subtitle">Manage your nutrition, items & recipes.</p>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" style="margin-bottom:24px">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger" style="margin-bottom:24px">@TempData["Error"]</div>
+}
+
+<!-- ═══════════════════════════════════════════════════════
+     CTA CARDS
+═══════════════════════════════════════════════════════ -->
+<div class="cta-grid">
+    <div class="cta-card" onclick="openPanel('item')">
+        <div class="cta-icon">🥩</div>
+        <div class="cta-text" style="flex:1;margin:0 18px">
+            <h3>Add Food Item</h3>
+            <p>Log a new ingredient with calories, macros & an optional photo for ML recognition.</p>
+        </div>
+        <div class="cta-arrow">→</div>
+    </div>
+    <div class="cta-card" onclick="openPanel('recipe')">
+        <div class="cta-icon">📖</div>
+        <div class="cta-text" style="flex:1;margin:0 18px">
+            <h3>Add Recipe</h3>
+            <p>Combine multiple items into a recipe. Nutrients are totalled automatically.</p>
+        </div>
+        <div class="cta-arrow">→</div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PANEL — ADD ITEM
+═══════════════════════════════════════════════════════ -->
+<div class="panel-backdrop" id="itemBackdrop" onclick="closeOnBackdrop(event,'itemBackdrop','item')">
+    <div class="side-panel" id="itemPanel">
+        <button class="panel-close" onclick="closePanel('item')" aria-label="Close">✕</button>
+        <div class="panel-logo">A2B</div>
+        <h2 class="panel-title">ADD FOOD ITEM</h2>
+        <p class="panel-sub">Fill in nutritional details. Photo upload enables ML auto-fill.</p>
+
+        <form method="post" action="/Diet/AddItem" enctype="multipart/form-data" id="addItemForm">
+            @Html.AntiForgeryToken()
+
+            <!-- Photo upload -->
+            <div class="form-group" style="margin-bottom:20px">
+                <label>Photo <span style="color:var(--lime);font-style:italic;text-transform:none;letter-spacing:0">(optional — used for ML recognition)</span></label>
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" name="Photo" id="photoInput" accept="image/*" onchange="previewPhoto(this)" />
+                    <div id="uploadPrompt">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text"><strong>Click or drag</strong> to upload a photo</div>
+                        <div class="upload-text" style="margin-top:4px;font-size:.75rem">JPG, PNG, WEBP — max 5 MB</div>
+                    </div>
+                    <div class="upload-preview" id="uploadPreview">
+                        <img id="previewImg" src="" alt="preview" />
+                        <div class="upload-text" style="margin-top:8px" id="previewName"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-divider">Basic Info</div>
+
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label>Item Name *</label>
+                    <input type="text" name="Name" placeholder="e.g. Grilled Chicken Breast" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Serving Amount (g / ml)</label>
+                    <input type="number" name="Amount" placeholder="100" min="1" />
+                </div>
+                <div class="form-group">
+                    <label>Calories (kcal) *</label>
+                    <input type="number" name="Calories" placeholder="165" min="0" required />
+                </div>
+            </div>
+
+            <div class="form-divider">Macronutrients</div>
+
+            <div class="nutrient-row">
+                <div class="form-group nutrient-mini">
+                    <label>Protein (g)</label>
+                    <input type="number" name="Protein" placeholder="31" min="0" />
+                </div>
+                <div class="form-group nutrient-mini">
+                    <label>Carbs (g)</label>
+                    <input type="number" name="Carbs" placeholder="0" min="0" />
+                </div>
+                <div class="form-group nutrient-mini">
+                    <label>Sat. Fat (g)</label>
+                    <input type="number" name="SatFat" placeholder="1" min="0" />
+                </div>
+                <div class="form-group nutrient-mini">
+                    <label>Unsat. Fat (g)</label>
+                    <input type="number" name="UnsatFat" placeholder="2" min="0" />
+                </div>
+            </div>
+            <div class="nutrient-row" style="margin-top:10px">
+                <div class="form-group nutrient-mini">
+                    <label>Fiber (g)</label>
+                    <input type="number" name="Fiber" placeholder="0" min="0" />
+                </div>
+                <div class="form-group nutrient-mini">
+                    <label>Sugar (g)</label>
+                    <input type="number" name="Sugar" placeholder="0" min="0" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">✦ Save Food Item</button>
+        </form>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PANEL — ADD RECIPE
+═══════════════════════════════════════════════════════ -->
+<div class="panel-backdrop" id="recipeBackdrop" onclick="closeOnBackdrop(event,'recipeBackdrop','recipe')">
+    <div class="side-panel" id="recipePanel">
+        <button class="panel-close" onclick="closePanel('recipe')" aria-label="Close">✕</button>
+        <div class="panel-logo">A2B</div>
+        <h2 class="panel-title">ADD RECIPE</h2>
+        <p class="panel-sub">Search & pick items — totals update live.</p>
+
+        <!-- ── LIVE NUTRIENT SUMMARY ── -->
+        <div class="nutrient-summary" id="nutrientSummary">
+            <div class="ns-label">Recipe totals</div>
+            <div class="ns-grid">
+                <div class="ns-item">
+                    <div class="ns-val" id="nsCalories">0</div>
+                    <div class="ns-unit">kcal</div>
+                </div>
+                <div class="ns-item">
+                    <div class="ns-val" id="nsProtein">0</div>
+                    <div class="ns-unit">protein g</div>
+                </div>
+                <div class="ns-item">
+                    <div class="ns-val" id="nsCarbs">0</div>
+                    <div class="ns-unit">carbs g</div>
+                </div>
+                <div class="ns-item">
+                    <div class="ns-val" id="nsFat">0</div>
+                    <div class="ns-unit">fat g</div>
+                </div>
+            </div>
+            <!-- extra row -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border2)">
+                <div class="ns-item"><div class="ns-val" id="nsFiber">0</div><div class="ns-unit">fiber g</div></div>
+                <div class="ns-item"><div class="ns-val" id="nsSugar">0</div><div class="ns-unit">sugar g</div></div>
+                <div class="ns-item"><div class="ns-val" id="nsSatFat">0</div><div class="ns-unit">sat.fat g</div></div>
+            </div>
+        </div>
+
+        <form method="post" action="/Diet/AddRecipe" id="addRecipeForm">
+            @Html.AntiForgeryToken()
+            <!-- hidden aggregated fields filled by JS -->
+            <input type="hidden" name="Name" id="rName" />
+            <input type="hidden" name="Calories" id="rCalories" />
+            <input type="hidden" name="Protein" id="rProtein" />
+            <input type="hidden" name="Carbs" id="rCarbs" />
+            <input type="hidden" name="SatFat" id="rSatFat" />
+            <input type="hidden" name="UnsatFat" id="rUnsatFat" />
+            <input type="hidden" name="Fiber" id="rFiber" />
+            <input type="hidden" name="Sugar" id="rSugar" />
+            <input type="hidden" name="Amount" id="rAmount" />
+            <input type="hidden" name="ItemIds" id="rItemIds" />
+
+            <div class="form-group" style="margin-bottom:18px">
+                <label>Recipe Name *</label>
+                <input type="text" id="recipeNameInput" placeholder="e.g. Chicken Rice Bowl" required
+                       oninput="document.getElementById('rName').value=this.value" />
+            </div>
+
+            <div class="form-group" style="margin-bottom:4px">
+                <label>Search Items</label>
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="itemSearch" placeholder="Type to search your food items…" autocomplete="off"
+                           oninput="onSearchInput(this.value)" />
+                    <div class="spinner" id="searchSpinner"></div>
+                    <div class="search-dropdown" id="searchDropdown"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-secondary" style="margin-bottom:20px"
+                    onclick="openPanel('item'); closePanel('recipe');">
+                ＋ Add a new item first
+            </button>
+
+            <div class="selected-label">Selected Items</div>
+            <div class="selected-list" id="selectedList">
+                <span id="emptyHint" style="font-size:.82rem;color:var(--muted)">No items added yet.</span>
+            </div>
+
+            <div class="form-divider">Serving</div>
+            <div class="form-group">
+                <label>Total Serving Size (g / ml)</label>
+                <input type="number" id="recipeAmountInput" placeholder="e.g. 350"
+                       oninput="document.getElementById('rAmount').value=this.value" />
+            </div>
+
+            <button type="submit" class="btn-submit" onclick="syncHiddenFields()">✦ Save Recipe</button>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        /* ── PANEL OPEN / CLOSE ──────────────────────────────── */
+        function openPanel(type) {
+            document.getElementById(type + 'Backdrop').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePanel(type) {
+            document.getElementById(type + 'Backdrop').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function closeOnBackdrop(e, id, type) {
+            if (e.target.id === id) closePanel(type);
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closePanel('item'); closePanel('recipe');
+                document.getElementById('amountPrompt')?.remove();
+                pendingItem = null;
+            }
+        });
+
+        /* ── PHOTO PREVIEW ───────────────────────────────────── */
+        function previewPhoto(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('previewImg').src = ev.target.result;
+                document.getElementById('previewName').textContent = file.name;
+                document.getElementById('uploadPrompt').style.display = 'none';
+                document.getElementById('uploadPreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+        // Drag-over styling
+        const uz = document.getElementById('uploadZone');
+        if (uz) {
+            uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
+            uz.addEventListener('dragleave', () => uz.classList.remove('dragover'));
+            uz.addEventListener('drop', e => { uz.classList.remove('dragover'); });
+        }
+
+        /* ── RECIPE ITEM SEARCH ──────────────────────────────── */
+
+        // selectedItems stores the BASE item data + a user-entered `enteredAmount`
+        // Scaled nutrients are computed on the fly: scaledX = baseX * (enteredAmount / baseAmount)
+        const selectedItems = [];
+        let pendingItem = null;   // item waiting for amount confirmation
+        let searchTimer = null;
+
+        function onSearchInput(val) {
+            clearTimeout(searchTimer);
+            const dd = document.getElementById('searchDropdown');
+            const sp = document.getElementById('searchSpinner');
+            if (val.trim().length < 1) { dd.classList.remove('open'); return; }
+            sp.classList.add('active');
+            searchTimer = setTimeout(() => fetchItems(val.trim()), 320);
+        }
+
+        async function fetchItems(query) {
+            const dd = document.getElementById('searchDropdown');
+            const sp = document.getElementById('searchSpinner');
+            try {
+                const res = await fetch(`/Diet/SearchItems?q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                sp.classList.remove('active');
+                renderDropdown(data);
+            } catch {
+                sp.classList.remove('active');
+                dd.innerHTML = '<div class="search-empty">Error fetching items.</div>';
+                dd.classList.add('open');
+            }
+        }
+
+        function renderDropdown(items) {
+            const dd = document.getElementById('searchDropdown');
+            if (!items.length) {
+                dd.innerHTML = '<div class="search-empty">No items found. Try adding one first.</div>';
+                dd.classList.add('open');
+                return;
+            }
+            dd.innerHTML = items.map(it => `
+                <div class="search-item" onclick='pickItem(${JSON.stringify(it)})'>
+                    <span class="si-name">${escHtml(it.name)}</span>
+                    <span class="si-cal">${it.calories} kcal per ${it.amount || 100}g · ${it.protein}g P · ${it.carbs}g C</span>
+                </div>`).join('');
+            dd.classList.add('open');
+        }
+
+        // Step 1 — user clicks an item in the dropdown: close dropdown, show amount prompt
+        function pickItem(item) {
+            document.getElementById('searchDropdown').classList.remove('open');
+            document.getElementById('itemSearch').value = '';
+
+            if (selectedItems.find(i => i.iid === item.iid)) {
+                showAmountPrompt(item, true); // already added — allow re-editing amount
+                return;
+            }
+            showAmountPrompt(item, false);
+        }
+
+        function showAmountPrompt(item, isEdit) {
+            pendingItem = item;
+            const base = item.amount || 100;
+
+            // Remove any existing prompt
+            const old = document.getElementById('amountPrompt');
+            if (old) old.remove();
+
+            const prompt = document.createElement('div');
+            prompt.className = 'amount-prompt';
+            prompt.id = 'amountPrompt';
+            prompt.innerHTML = `
+                <div class="amount-prompt-label">
+                    How much <span>${escHtml(item.name)}</span>?
+                    <div style="font-size:.72rem;color:var(--muted);margin-top:2px">
+                        Base serving is ${base}g — nutrients will scale automatically.
+                    </div>
+                </div>
+                <input type="number" id="amountInput" class="amount-prompt input"
+                       placeholder="${base}" min="1" value="${isEdit ? (selectedItems.find(i=>i.iid===item.iid)?.enteredAmount || base) : base}"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAmount();}" />
+                <span class="amount-prompt-unit">g</span>
+                <button type="button" class="btn-confirm-amount" onclick="confirmAmount()">Add ✓</button>
+            `;
+
+            // Insert the prompt right after the search wrap
+            const searchWrap = document.querySelector('.search-wrap');
+            searchWrap.insertAdjacentElement('afterend', prompt);
+
+            // Focus the input
+            setTimeout(() => document.getElementById('amountInput')?.focus(), 50);
+        }
+
+        // Step 2 — user hits "Add ✓": compute scaled nutrients and commit
+        function confirmAmount() {
+            if (!pendingItem) return;
+            const amountInput = document.getElementById('amountInput');
+            const entered = parseFloat(amountInput?.value) || (pendingItem.amount || 100);
+            const base    = pendingItem.amount || 100;
+            const ratio   = entered / base;
+
+            // Scale every nutrient proportionally
+            const scaled = {
+                calories : Math.round((pendingItem.calories  || 0) * ratio),
+                protein  : Math.round((pendingItem.protein   || 0) * ratio),
+                carbs    : Math.round((pendingItem.carbs     || 0) * ratio),
+                satFat   : Math.round((pendingItem.satFat    || 0) * ratio),
+                unsatFat : Math.round((pendingItem.unsatFat  || 0) * ratio),
+                fiber    : Math.round((pendingItem.fiber     || 0) * ratio),
+                sugar    : Math.round((pendingItem.sugar     || 0) * ratio),
+            };
+
+            const existing = selectedItems.find(i => i.iid === pendingItem.iid);
+            if (existing) {
+                // Update amount + scaled values in place
+                Object.assign(existing, scaled, { enteredAmount: entered });
+            } else {
+                selectedItems.push({
+                    ...pendingItem,
+                    ...scaled,
+                    enteredAmount: entered,
+                });
+            }
+
+            pendingItem = null;
+            document.getElementById('amountPrompt')?.remove();
+            updateUI();
+        }
+
+        function removeItem(iid) {
+            const idx = selectedItems.findIndex(i => i.iid === iid);
+            if (idx > -1) { selectedItems.splice(idx, 1); updateUI(); }
+        }
+
+        function updateUI() {
+            // Totals — selectedItems already hold SCALED values after confirmAmount()
+            const totals = selectedItems.reduce((acc, it) => {
+                acc.calories  += it.calories  || 0;
+                acc.protein   += it.protein   || 0;
+                acc.carbs     += it.carbs     || 0;
+                acc.satFat    += it.satFat    || 0;
+                acc.unsatFat  += it.unsatFat  || 0;
+                acc.fiber     += it.fiber     || 0;
+                acc.sugar     += it.sugar     || 0;
+                return acc;
+            }, { calories:0, protein:0, carbs:0, satFat:0, unsatFat:0, fiber:0, sugar:0 });
+
+            setText('nsCalories', totals.calories);
+            setText('nsProtein',  totals.protein);
+            setText('nsCarbs',    totals.carbs);
+            setText('nsFat',      totals.satFat + totals.unsatFat);
+            setText('nsFiber',    totals.fiber);
+            setText('nsSugar',    totals.sugar);
+            setText('nsSatFat',   totals.satFat);
+
+            // Chip list
+            const list = document.getElementById('selectedList');
+            if (!selectedItems.length) {
+                list.innerHTML = '<span id="emptyHint" style="font-size:.82rem;color:var(--muted)">No items added yet.</span>';
+                return;
+            }
+            list.innerHTML = selectedItems.map(it => `
+                <div class="selected-chip" id="chip-${it.iid}">
+                    <div class="chip-left">
+                        <div class="chip-dot"></div>
+                        <span class="chip-name">${escHtml(it.name)}</span>
+                        <span class="chip-amount-badge">${it.enteredAmount}g</span>
+                        <span class="chip-macros">${it.calories} kcal · ${it.protein}g P · ${it.carbs}g C</span>
+                    </div>
+                    <button type="button" class="chip-remove" onclick="removeItem(${it.iid})" title="Remove">✕</button>
+                </div>`).join('');
+        }
+
+        function syncHiddenFields() {
+            // Dismiss any pending amount prompt so its item isn't silently dropped
+            if (pendingItem) confirmAmount();
+
+            const t = selectedItems.reduce((acc, it) => {
+                acc.calories  += it.calories  || 0;
+                acc.protein   += it.protein   || 0;
+                acc.carbs     += it.carbs     || 0;
+                acc.satFat    += it.satFat    || 0;
+                acc.unsatFat  += it.unsatFat  || 0;
+                acc.fiber     += it.fiber     || 0;
+                acc.sugar     += it.sugar     || 0;
+                return acc;
+            }, { calories:0, protein:0, carbs:0, satFat:0, unsatFat:0, fiber:0, sugar:0 });
+
+            setVal('rCalories', t.calories);
+            setVal('rProtein',  t.protein);
+            setVal('rCarbs',    t.carbs);
+            setVal('rSatFat',   t.satFat);
+            setVal('rUnsatFat', t.unsatFat);
+            setVal('rFiber',    t.fiber);
+            setVal('rSugar',    t.sugar);
+            setVal('rItemIds',  selectedItems.map(i => i.iid).join(','));
+            setVal('rName',     document.getElementById('recipeNameInput').value);
+            setVal('rAmount',   document.getElementById('recipeAmountInput').value);
+        }
+
+        // Close dropdown on outside click; dismiss amount prompt on outside click too
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.search-wrap') && !e.target.closest('.amount-prompt'))
+                document.getElementById('searchDropdown').classList.remove('open');
+        });
+
+        /* ── UTILS ───────────────────────────────────────────── */
+        function setText(id, val) { document.getElementById(id).textContent = val; }
+        function setVal(id, val)  { document.getElementById(id).value = val; }
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+    </script>
+}
