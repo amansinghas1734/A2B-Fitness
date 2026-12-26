@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using A2B.Models;
 using A2B.Data;
+using A2B.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace A2B.Controllers
@@ -26,7 +27,7 @@ namespace A2B.Controllers
             if (User.Identity?.IsAuthenticated == true)
                 return RedirectToAction("Index", "Diet");
 
-            return View();
+            return View(new DashboardViewModel());
         }
 
         // POST /Home/Login
