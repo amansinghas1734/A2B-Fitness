@@ -24,31 +24,25 @@ namespace A2B.Controllers
         // GET /Diet
         public IActionResult Index() => View();
 
-        // ───────────────────────────── ITEMS ─────────────────────────────────
+        // ───────────────────────── ITEMS ──────────────────────────────────────
 
-        // GET /Diet/Items
         public async Task<IActionResult> Items()
         {
             var uid = User.GetUserId();
             var items = await _context.Items
-                .Where(i => i.Uid == uid)
-                .OrderBy(i => i.Name)
-                .ToListAsync();
+                .Where(i => i.Uid == uid).OrderBy(i => i.Name).ToListAsync();
             return View(items);
         }
 
-        // POST /Diet/AddItem
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> AddItem(Item model, IFormFile? Photo, string? ReturnUrl)
         {
             var uid = User.GetUserId();
             if (uid == null) return RedirectToAction("Index", "Home");
-
             if (string.IsNullOrWhiteSpace(model.Name))
             { TempData["Error"] = "Item name is required."; return Redirect(ReturnUrl ?? "/Diet"); }
 
-            await SavePhoto(Photo); // path stored when you extend model
-
+            await SavePhoto(Photo);
             _context.Items.Add(new Item
             {
                 Name = model.Name.Trim(),
@@ -67,25 +61,20 @@ namespace A2B.Controllers
             return Redirect(ReturnUrl ?? "/Diet");
         }
 
-        // POST /Diet/EditItem
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> EditItem(Item model, string? ReturnUrl)
         {
             var uid = User.GetUserId();
             var item = await _context.Items.FirstOrDefaultAsync(i => i.Iid == model.Iid && i.Uid == uid);
             if (item == null) { TempData["Error"] = "Item not found."; return Redirect(ReturnUrl ?? "/Diet/Items"); }
-
-            item.Name = model.Name?.Trim() ?? item.Name;
-            item.Calories = model.Calories; item.Protein = model.Protein;
-            item.Carbs = model.Carbs; item.SatFat = model.SatFat;
-            item.UnsatFat = model.UnsatFat; item.Fiber = model.Fiber;
-            item.Sugar = model.Sugar; item.Amount = model.Amount;
+            item.Name = model.Name?.Trim() ?? item.Name; item.Calories = model.Calories; item.Protein = model.Protein;
+            item.Carbs = model.Carbs; item.SatFat = model.SatFat; item.UnsatFat = model.UnsatFat;
+            item.Fiber = model.Fiber; item.Sugar = model.Sugar; item.Amount = model.Amount;
             await _context.SaveChangesAsync();
             TempData["Success"] = $"✓ \"{item.Name}\" updated!";
             return Redirect(ReturnUrl ?? "/Diet/Items");
         }
 
-        // POST /Diet/DeleteItem
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteItem(int iid)
         {
@@ -95,20 +84,16 @@ namespace A2B.Controllers
             return RedirectToAction("Items");
         }
 
-        // ───────────────────────────── RECIPES ───────────────────────────────
+        // ───────────────────────── RECIPES ────────────────────────────────────
 
-        // GET /Diet/Recipes
         public async Task<IActionResult> Recipes()
         {
             var uid = User.GetUserId();
             var recipes = await _context.Reciepes
-                .Where(r => r.Uid == uid)
-                .OrderBy(r => r.Name)
-                .ToListAsync();
+                .Where(r => r.Uid == uid).OrderBy(r => r.Name).ToListAsync();
             return View(recipes);
         }
 
-        // POST /Diet/AddRecipe
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> AddRecipe(
             string Name, long? Calories, int? Protein, int? Carbs,
@@ -119,7 +104,6 @@ namespace A2B.Controllers
             if (uid == null) return RedirectToAction("Index", "Home");
             if (string.IsNullOrWhiteSpace(Name))
             { TempData["Error"] = "Recipe name is required."; return Redirect(ReturnUrl ?? "/Diet"); }
-
             _context.Reciepes.Add(new Reciepe
             {
                 Name = Name.Trim(),
@@ -138,28 +122,22 @@ namespace A2B.Controllers
             return Redirect(ReturnUrl ?? "/Diet");
         }
 
-        // POST /Diet/EditRecipe
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> EditRecipe(
             int Rid, string Name, long? Calories, int? Protein, int? Carbs,
-            int? SatFat, int? UnsatFat, int? Fiber, int? Sugar, int? Amount,
-            string? ReturnUrl)
+            int? SatFat, int? UnsatFat, int? Fiber, int? Sugar, int? Amount, string? ReturnUrl)
         {
             var uid = User.GetUserId();
             var recipe = await _context.Reciepes.FirstOrDefaultAsync(r => r.Rid == Rid && r.Uid == uid);
             if (recipe == null) { TempData["Error"] = "Recipe not found."; return Redirect(ReturnUrl ?? "/Diet/Recipes"); }
-
-            recipe.Name = Name?.Trim() ?? recipe.Name;
-            recipe.Calories = Calories ?? 0; recipe.Protein = Protein ?? 0;
-            recipe.Carbs = Carbs ?? 0; recipe.SatFat = SatFat ?? 0;
-            recipe.UnsatFat = UnsatFat ?? 0; recipe.Fiber = Fiber ?? 0;
-            recipe.Sugar = Sugar ?? 0; recipe.Amount = Amount;
+            recipe.Name = Name?.Trim() ?? recipe.Name; recipe.Calories = Calories ?? 0; recipe.Protein = Protein ?? 0;
+            recipe.Carbs = Carbs ?? 0; recipe.SatFat = SatFat ?? 0; recipe.UnsatFat = UnsatFat ?? 0;
+            recipe.Fiber = Fiber ?? 0; recipe.Sugar = Sugar ?? 0; recipe.Amount = Amount;
             await _context.SaveChangesAsync();
             TempData["Success"] = $"✓ Recipe \"{recipe.Name}\" updated!";
             return Redirect(ReturnUrl ?? "/Diet/Recipes");
         }
 
-        // POST /Diet/DeleteRecipe
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteRecipe(int rid)
         {
@@ -169,9 +147,8 @@ namespace A2B.Controllers
             return RedirectToAction("Recipes");
         }
 
-        // ───────────────────────────── SEARCH JSON ────────────────────────────
+        // ───────────────────────── SEARCH JSON ────────────────────────────────
 
-        // GET /Diet/SearchItems?q=
         [HttpGet]
         public async Task<IActionResult> SearchItems(string q)
         {
@@ -196,7 +173,6 @@ namespace A2B.Controllers
             return Json(items);
         }
 
-        // GET /Diet/SearchRecipes?q=
         [HttpGet]
         public async Task<IActionResult> SearchRecipes(string q)
         {
@@ -221,7 +197,7 @@ namespace A2B.Controllers
             return Json(recipes);
         }
 
-        // ───────────────────────────── TODAY'S DIET ──────────────────────────
+        // ───────────────────────── TODAY'S DIET ───────────────────────────────
 
         // GET /Diet/TodaysDiet
         public async Task<IActionResult> TodaysDiet()
@@ -229,18 +205,22 @@ namespace A2B.Controllers
             var uid = User.GetUserId();
             var today = DateOnly.FromDateTime(DateTime.Today);
 
-            var existing = await _context.TodaysDiets
+            // Fetch the day-level totals row (TodaysDiet table)
+            var existingDiet = await _context.TodaysDiets
                 .FirstOrDefaultAsync(d => d.Uid == uid && d.TDate == today);
 
-            var existingMeals = await _context.Meals
-                .Where(m => m.Uid == uid)
+            // Fetch today's meals using the TDate column on the Meal model.
+            // Prerequisite: run MIGRATION_ADD_TDATE.sql then add
+            //   public DateOnly TDate { get; set; }  to Models/Meal.cs
+            var todaysMeals = await _context.Meals
+                .Where(m => m.Uid == uid && m.Tdate == today)
                 .OrderBy(m => m.Mid)
                 .ToListAsync();
 
             return View(new TodaysDietViewModel
             {
-                ExistingDiet = existing,
-                ExistingMeals = existingMeals,
+                ExistingDiet = existingDiet,
+                ExistingMeals = todaysMeals,
             });
         }
 
@@ -255,34 +235,55 @@ namespace A2B.Controllers
             if (uid == null) return RedirectToAction("Index", "Home");
             var today = DateOnly.FromDateTime(DateTime.Today);
 
-            // Upsert TodaysDiet
-            var diet = await _context.TodaysDiets.FirstOrDefaultAsync(d => d.Uid == uid && d.TDate == today);
-            if (diet == null) { diet = new TodaysDiet { Uid = uid, TDate = today }; _context.TodaysDiets.Add(diet); }
+            // ── Upsert TodaysDiet row ─────────────────────────────────────────
+            var diet = await _context.TodaysDiets
+                .FirstOrDefaultAsync(d => d.Uid == uid && d.TDate == today);
+            if (diet == null)
+            {
+                diet = new TodaysDiet { Uid = uid, TDate = today };
+                _context.TodaysDiets.Add(diet);
+            }
             diet.Calories = Calories ?? 0; diet.Protein = Protein ?? 0;
             diet.Carbs = Carbs ?? 0; diet.SatFat = SatFat ?? 0;
             diet.UnsatFat = UnsatFat ?? 0; diet.Fiber = Fiber ?? 0;
             diet.Sugar = Sugar ?? 0;
 
-            // Save each meal
+            // ── Delete today's stale meals, then re-insert ────────────────────
+            // This is the cleanest upsert: delete-and-reinsert avoids needing
+            // to track individual Mid values from JS.
             if (!string.IsNullOrWhiteSpace(MealsJson))
             {
-                var dtos = JsonSerializer.Deserialize<List<MealSaveDto>>(MealsJson,
+                var dtos = JsonSerializer.Deserialize<List<MealSaveDto>>(
+                    MealsJson,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
                 if (dtos != null)
+                {
+                    // Remove all of today's saved meals
+                    var existingMeals = await _context.Meals
+                        .Where(m => m.Uid == uid && m.Tdate == today)
+                        .ToListAsync();
+                    _context.Meals.RemoveRange(existingMeals);
+
+                    // Re-insert from current JS state
                     foreach (var d in dtos)
+                    {
                         _context.Meals.Add(new Meal
                         {
                             Mname = d.Name,
-                            Calories = d.Calories,
-                            Protein = d.Protein,
-                            Carbs = d.Carbs,
-                            SatFat = d.SatFat,
-                            UnsatFat = d.UnsatFat,
-                            Fiber = d.Fiber,
-                            Sugar = d.Sugar,
-                            Amount = d.Amount,
+                            Calories = d.Calories ?? 0,
+                            Protein = d.Protein ?? 0,
+                            Carbs = d.Carbs ?? 0,
+                            SatFat = d.SatFat ?? 0,
+                            UnsatFat = d.UnsatFat ?? 0,
+                            Fiber = d.Fiber ?? 0,
+                            Sugar = d.Sugar ?? 0,
+                            Amount = d.Amount ?? 0,
                             Uid = uid,
+                            Tdate = today,   
                         });
+                    }
+                }
             }
 
             await _context.SaveChangesAsync();
@@ -290,7 +291,7 @@ namespace A2B.Controllers
             return RedirectToAction("TodaysDiet");
         }
 
-        // ───────────────────────────── HELPERS ───────────────────────────────
+        // ───────────────────────── HELPERS ────────────────────────────────────
 
         private async Task<string?> SavePhoto(IFormFile? photo)
         {
@@ -307,9 +308,9 @@ namespace A2B.Controllers
         }
     }
 
-    // DTO for MealsJson deserialization
     internal sealed class MealSaveDto
     {
+        public int? DbMid { get; set; }
         public string? Name { get; set; }
         public long? Calories { get; set; }
         public int? Protein { get; set; }

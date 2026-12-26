@@ -3,6 +3,18 @@
     ViewData["Title"] = "Today's Diet";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var today = DateTime.Today.ToString("dddd, MMMM d");
+
+    // Server-side totals used BOTH for initial HTML rendering AND
+    // injected into JS so recalcDailyTotals() produces the same numbers.
+    long initCal = Model.ExistingDiet?.Calories ?? 0;
+    int initProtein = Model.ExistingDiet?.Protein ?? 0;
+    int initCarbs = Model.ExistingDiet?.Carbs ?? 0;
+    int initSatFat = Model.ExistingDiet?.SatFat ?? 0;
+    int initUnsatFat = Model.ExistingDiet?.UnsatFat ?? 0;
+    int initFiber = Model.ExistingDiet?.Fiber ?? 0;
+    int initSugar = Model.ExistingDiet?.Sugar ?? 0;
+    int initFat = initSatFat + initUnsatFat;
+    int initWater = Model.ExistingDiet?.Water ?? 0;
 }
 
 @section Styles {
@@ -22,31 +34,29 @@
             --rad: 14px;
         }
 
-        /* ── PAGE HEADER ── */
         .page-header {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            margin-bottom: 36px;
+            margin-bottom: 36px
         }
 
             .page-header h1 {
                 font-family: 'Bebas Neue',sans-serif;
                 font-size: clamp(2rem,4vw,3rem);
-                letter-spacing: 1px;
+                letter-spacing: 1px
             }
 
                 .page-header h1 span {
-                    color: var(--lime);
+                    color: var(--lime)
                 }
 
         .page-date {
             font-size: .82rem;
             color: var(--muted);
-            margin-top: 4px;
+            margin-top: 4px
         }
 
-        /* ── OVERALL SUMMARY CARD ── */
         .daily-summary {
             background: var(--surf);
             border: 1px solid var(--border);
@@ -54,7 +64,7 @@
             padding: 28px 32px;
             margin-bottom: 36px;
             position: relative;
-            overflow: hidden;
+            overflow: hidden
         }
 
             .daily-summary::before {
@@ -62,7 +72,7 @@
                 position: absolute;
                 inset: 0;
                 background: linear-gradient(135deg,rgba(200,241,53,.04) 0%,transparent 60%);
-                pointer-events: none;
+                pointer-events: none
             }
 
         .ds-label {
@@ -73,39 +83,39 @@
             margin-bottom: 18px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 10px
         }
 
             .ds-label::after {
                 content: '';
                 flex: 1;
                 height: 1px;
-                background: var(--lime-20);
+                background: var(--lime-20)
             }
 
         .ds-main {
             display: flex;
             align-items: baseline;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 20px
         }
 
         .ds-cal-val {
             font-family: 'Bebas Neue',sans-serif;
             font-size: 4rem;
             color: var(--lime);
-            line-height: 1;
+            line-height: 1
         }
 
         .ds-cal-label {
             font-size: .85rem;
-            color: var(--muted);
+            color: var(--muted)
         }
 
         .ds-macros {
             display: grid;
             grid-template-columns: repeat(6,1fr);
-            gap: 12px;
+            gap: 12px
         }
 
         .ds-macro {
@@ -113,14 +123,14 @@
             padding: 12px 8px;
             background: var(--bg);
             border: 1px solid var(--border2);
-            border-radius: 10px;
+            border-radius: 10px
         }
 
         .ds-macro-val {
             font-family: 'Bebas Neue',sans-serif;
             font-size: 1.5rem;
             color: var(--white);
-            line-height: 1;
+            line-height: 1
         }
 
         .ds-macro-unit {
@@ -128,21 +138,20 @@
             color: var(--muted);
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-top: 3px;
+            margin-top: 3px
         }
 
-        /* ── MEAL CARDS ── */
         .meals-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: 20px
         }
 
             .meals-header h2 {
                 font-family: 'Bebas Neue',sans-serif;
                 font-size: 1.6rem;
-                letter-spacing: 1px;
+                letter-spacing: 1px
             }
 
         .btn-add-meal {
@@ -157,18 +166,18 @@
             font-size: .85rem;
             cursor: pointer;
             padding: 9px 18px;
-            transition: all .2s;
+            transition: all .2s
         }
 
             .btn-add-meal:hover {
                 border-color: var(--lime);
-                color: var(--lime);
+                color: var(--lime)
             }
 
         .meals-list {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 14px
         }
 
         .meal-card {
@@ -176,11 +185,11 @@
             border: 1px solid var(--border);
             border-radius: var(--rad);
             overflow: hidden;
-            transition: border-color .22s, transform .22s;
+            transition: border-color .22s,transform .22s
         }
 
             .meal-card:hover {
-                border-color: var(--border2);
+                border-color: var(--border2)
             }
 
         .meal-header {
@@ -189,56 +198,51 @@
             justify-content: space-between;
             padding: 18px 24px;
             cursor: pointer;
-            user-select: none;
+            user-select: none
         }
 
             .meal-header:hover {
-                background: rgba(255,255,255,.02);
+                background: rgba(255,255,255,.02)
             }
 
         .mh-left {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 14px
         }
 
         .meal-icon {
-            font-size: 1.4rem;
+            font-size: 1.4rem
         }
 
         .meal-name {
             font-size: 1rem;
-            font-weight: 500;
+            font-weight: 500
         }
 
         .meal-kcal {
             font-size: .82rem;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 2px
         }
 
         .mh-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 10px
         }
 
         .meal-expand {
             color: var(--muted);
             font-size: .75rem;
-            transition: transform .25s;
+            transition: transform .25s
         }
 
-        .meal-card.open .meal-expand {
-            transform: rotate(180deg);
-        }
-
-        /* ── SAVE ROW ── */
         .save-row {
             display: flex;
             gap: 12px;
             margin-top: 36px;
-            justify-content: flex-end;
+            justify-content: flex-end
         }
 
         .btn-save-all {
@@ -251,15 +255,14 @@
             font-size: .95rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background .2s, transform .2s;
+            transition: background .2s,transform .2s
         }
 
             .btn-save-all:hover {
                 background: #a3c72a;
-                transform: translateY(-1px);
+                transform: translateY(-1px)
             }
 
-        /* ── MEAL MODAL ── */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -269,11 +272,11 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 20px
         }
 
             .modal-overlay.open {
-                display: flex;
+                display: flex
             }
 
         .meal-modal {
@@ -286,7 +289,7 @@
             overflow-y: auto;
             padding: 36px 36px 40px;
             position: relative;
-            animation: modalIn .3s cubic-bezier(.16,1,.3,1) both;
+            animation: modalIn .3s cubic-bezier(.16,1,.3,1) both
         }
 
         @@keyframes modalIn {
@@ -316,28 +319,27 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: color .2s,border-color .2s;
+            transition: color .2s,border-color .2s
         }
 
             .modal-close:hover {
                 color: var(--white);
-                border-color: var(--white);
+                border-color: var(--white)
             }
 
         .modal-meal-name {
             font-family: 'Bebas Neue',sans-serif;
             font-size: 1.8rem;
             letter-spacing: 1px;
-            margin-bottom: 4px;
+            margin-bottom: 4px
         }
 
         .modal-meal-sub {
             font-size: .82rem;
             color: var(--muted);
-            margin-bottom: 20px;
+            margin-bottom: 20px
         }
 
-        /* Mini nutrient summary inside modal */
         .mini-ns {
             display: grid;
             grid-template-columns: repeat(4,1fr);
@@ -346,18 +348,18 @@
             border: 1px solid var(--border2);
             border-radius: 10px;
             padding: 14px 16px;
-            margin-bottom: 22px;
+            margin-bottom: 22px
         }
 
         .mns-item {
-            text-align: center;
+            text-align: center
         }
 
         .mns-val {
             font-family: 'Bebas Neue',sans-serif;
             font-size: 1.4rem;
             color: var(--lime);
-            line-height: 1;
+            line-height: 1
         }
 
         .mns-unit {
@@ -365,17 +367,15 @@
             color: var(--muted);
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-top: 2px;
+            margin-top: 2px
         }
 
-        /* Search inside modal */
         .search-wrap {
             position: relative;
-            margin-bottom: 8px;
+            margin-bottom: 8px
         }
 
             .search-wrap input {
-                padding-left: 38px;
                 background: var(--bg);
                 border: 1px solid var(--border2);
                 border-radius: 8px;
@@ -385,11 +385,11 @@
                 font-size: .9rem;
                 outline: none;
                 transition: border-color .2s;
-                width: 100%;
+                width: 100%
             }
 
                 .search-wrap input:focus {
-                    border-color: var(--lime);
+                    border-color: var(--lime)
                 }
 
         .search-icon {
@@ -399,7 +399,7 @@
             transform: translateY(-50%);
             color: var(--muted);
             font-size: .95rem;
-            pointer-events: none;
+            pointer-events: none
         }
 
         .search-spinner {
@@ -413,11 +413,11 @@
             position: absolute;
             right: 12px;
             top: 50%;
-            transform: translateY(-50%);
+            transform: translateY(-50%)
         }
 
             .search-spinner.active {
-                display: block;
+                display: block
             }
 
         @@keyframes spin {
@@ -428,7 +428,7 @@
 
         .search-dropdown {
             position: absolute;
-            top: calc(100%+4px);
+            top: calc(100% + 4px);
             left: 0;
             right: 0;
             z-index: 50;
@@ -438,11 +438,11 @@
             max-height: 200px;
             overflow-y: auto;
             box-shadow: 0 12px 40px rgba(0,0,0,.5);
-            display: none;
+            display: none
         }
 
             .search-dropdown.open {
-                display: block;
+                display: block
             }
 
         .search-item {
@@ -451,19 +451,19 @@
             display: flex;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
-            transition: background .15s;
+            transition: background .15s
         }
 
             .search-item:last-child {
-                border-bottom: none;
+                border-bottom: none
             }
 
             .search-item:hover {
-                background: var(--lime-10);
+                background: var(--lime-10)
             }
 
         .si-name {
-            font-size: .88rem;
+            font-size: .88rem
         }
 
         .si-meta {
@@ -471,7 +471,7 @@
             color: var(--muted);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 8px
         }
 
         .si-tag {
@@ -480,23 +480,22 @@
             border-radius: 4px;
             padding: 1px 6px;
             font-size: .68rem;
-            color: var(--muted);
+            color: var(--muted)
         }
 
             .si-tag.recipe {
                 color: var(--lime);
                 border-color: var(--lime-20);
-                background: var(--lime-10);
+                background: var(--lime-10)
             }
 
         .search-empty {
             padding: 14px;
             text-align: center;
             color: var(--muted);
-            font-size: .85rem;
+            font-size: .85rem
         }
 
-        /* Amount prompt */
         .amount-prompt {
             display: flex;
             align-items: center;
@@ -506,7 +505,7 @@
             border-radius: 10px;
             padding: 12px 14px;
             margin-top: 8px;
-            animation: chipIn .2s ease both;
+            animation: chipIn .2s ease both
         }
 
         @@keyframes chipIn {
@@ -525,12 +524,12 @@
             font-size: .82rem;
             color: var(--white);
             flex: 1;
-            line-height: 1.4;
+            line-height: 1.4
         }
 
             .amount-prompt-label span {
                 color: var(--lime);
-                font-weight: 500;
+                font-weight: 500
             }
 
         .amount-prompt input {
@@ -544,17 +543,17 @@
             color: var(--white);
             font-family: 'DM Sans',sans-serif;
             font-size: .88rem;
-            outline: none;
+            outline: none
         }
 
             .amount-prompt input:focus {
-                border-color: var(--lime);
+                border-color: var(--lime)
             }
 
         .amount-prompt-unit {
             font-size: .78rem;
             color: var(--muted);
-            flex-shrink: 0;
+            flex-shrink: 0
         }
 
         .btn-confirm {
@@ -568,26 +567,25 @@
             font-weight: 600;
             cursor: pointer;
             flex-shrink: 0;
-            transition: background .18s;
+            transition: background .18s
         }
 
             .btn-confirm:hover {
-                background: #a3c72a;
+                background: #a3c72a
             }
 
-        /* Entry chips */
         .entries-label {
             font-size: .72rem;
             letter-spacing: .8px;
             text-transform: uppercase;
             color: var(--muted);
-            margin: 16px 0 10px;
+            margin: 16px 0 10px
         }
 
         .entries-list {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 8px
         }
 
         .entry-chip {
@@ -598,34 +596,38 @@
             border: 1px solid var(--border2);
             border-radius: 8px;
             padding: 10px 14px;
-            animation: chipIn .2s ease both;
+            animation: chipIn .2s ease both
         }
 
         .ec-left {
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
+            flex-wrap: wrap
         }
 
         .ec-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            flex-shrink: 0;
+            flex-shrink: 0
         }
 
             .ec-dot.item {
-                background: var(--lime);
+                background: var(--lime)
             }
 
             .ec-dot.recipe {
-                background: #4af;
+                background: #4af
+            }
+
+            .ec-dot.saved {
+                background: var(--muted)
             }
 
         .ec-name {
             font-size: .88rem;
-            font-weight: 500;
+            font-weight: 500
         }
 
         .ec-tag {
@@ -634,13 +636,18 @@
             border: 1px solid var(--border2);
             border-radius: 4px;
             padding: 2px 6px;
-            color: var(--muted);
+            color: var(--muted)
         }
 
             .ec-tag.recipe-tag {
                 color: #4af;
                 border-color: rgba(68,170,255,.3);
-                background: rgba(68,170,255,.07);
+                background: rgba(68,170,255,.07)
+            }
+
+            .ec-tag.saved-tag {
+                color: var(--muted);
+                font-style: italic
             }
 
         .ec-badge {
@@ -649,12 +656,12 @@
             background: var(--surf2);
             border: 1px solid var(--border2);
             border-radius: 5px;
-            padding: 2px 7px;
+            padding: 2px 7px
         }
 
         .ec-macros {
             font-size: .72rem;
-            color: var(--muted);
+            color: var(--muted)
         }
 
         .chip-remove {
@@ -670,19 +677,18 @@
             align-items: center;
             justify-content: center;
             transition: background .15s,color .15s;
-            flex-shrink: 0;
+            flex-shrink: 0
         }
 
             .chip-remove:hover {
                 background: rgba(255,107,107,.12);
-                color: var(--danger);
+                color: var(--danger)
             }
 
-        /* Modal buttons */
         .modal-actions {
             display: flex;
             gap: 12px;
-            margin-top: 24px;
+            margin-top: 24px
         }
 
         .btn-modal-save {
@@ -696,12 +702,12 @@
             font-size: .95rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background .2s,transform .2s;
+            transition: background .2s,transform .2s
         }
 
             .btn-modal-save:hover {
                 background: #a3c72a;
-                transform: translateY(-1px);
+                transform: translateY(-1px)
             }
 
         .btn-modal-cancel {
@@ -713,15 +719,14 @@
             font-family: 'DM Sans',sans-serif;
             font-size: .9rem;
             cursor: pointer;
-            transition: border-color .2s,color .2s;
+            transition: border-color .2s,color .2s
         }
 
             .btn-modal-cancel:hover {
                 border-color: var(--white);
-                color: var(--white);
+                color: var(--white)
             }
 
-        /* Custom meal name input */
         .custom-meal-overlay {
             position: fixed;
             inset: 0;
@@ -731,11 +736,11 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 20px
         }
 
             .custom-meal-overlay.open {
-                display: flex;
+                display: flex
             }
 
         .custom-meal-box {
@@ -745,19 +750,19 @@
             padding: 36px;
             width: 100%;
             max-width: 380px;
-            animation: modalIn .3s cubic-bezier(.16,1,.3,1) both;
+            animation: modalIn .3s cubic-bezier(.16,1,.3,1) both
         }
 
         .cmb-title {
             font-family: 'Bebas Neue',sans-serif;
             font-size: 1.8rem;
-            margin-bottom: 6px;
+            margin-bottom: 6px
         }
 
         .cmb-sub {
             font-size: .82rem;
             color: var(--muted);
-            margin-bottom: 22px;
+            margin-bottom: 22px
         }
 
         .cmb-input {
@@ -770,36 +775,36 @@
             font-family: 'DM Sans',sans-serif;
             font-size: .9rem;
             outline: none;
-            transition: border-color .2s;
+            transition: border-color .2s
         }
 
             .cmb-input:focus {
-                border-color: var(--lime);
+                border-color: var(--lime)
             }
 
         .cmb-actions {
             display: flex;
             gap: 10px;
-            margin-top: 18px;
+            margin-top: 18px
         }
 
         .alert {
             border-radius: 8px;
             padding: 11px 14px;
             font-size: .84rem;
-            margin-bottom: 16px;
+            margin-bottom: 16px
         }
 
         .alert-success {
             background: var(--lime-10);
             border: 1px solid var(--lime-20);
-            color: var(--lime);
+            color: var(--lime)
         }
 
         .alert-danger {
             background: rgba(255,107,107,.08);
             border: 1px solid rgba(255,107,107,.2);
-            color: var(--danger);
+            color: var(--danger)
         }
 
         label {
@@ -807,22 +812,21 @@
             letter-spacing: .8px;
             text-transform: uppercase;
             color: var(--muted);
-            font-weight: 500;
+            font-weight: 500
         }
 
-        @@media (max-width:640px) {
+        @@media(max-width:640px) {
             .ds-macros {
-                grid-template-columns: repeat(3,1fr);
+                grid-template-columns: repeat(3,1fr)
             }
 
             .mini-ns {
-                grid-template-columns: repeat(2,1fr);
+                grid-template-columns: repeat(2,1fr)
             }
         }
     </style>
 }
 
-<!-- ═══════ PAGE HEADER ═══════ -->
 <div class="page-header">
     <div>
         <h1>TODAY'S <span>DIET</span></h1>
@@ -839,34 +843,30 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<!-- ═══════ OVERALL DAILY SUMMARY ═══════ -->
+<!-- OVERALL DAILY SUMMARY — values rendered server-side; JS updates them live during editing -->
 <div class="daily-summary">
     <div class="ds-label">Daily Totals</div>
     <div class="ds-main">
-        <div class="ds-cal-val" id="totalCalories">0</div>
+        <div class="ds-cal-val" id="totalCalories">@initCal</div>
         <div class="ds-cal-label">kcal today</div>
     </div>
     <div class="ds-macros">
-        <div class="ds-macro"><div class="ds-macro-val" id="totalProtein">0</div><div class="ds-macro-unit">Protein g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalCarbs">0</div><div class="ds-macro-unit">Carbs g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalFat">0</div><div class="ds-macro-unit">Fat g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalFiber">0</div><div class="ds-macro-unit">Fiber g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalSugar">0</div><div class="ds-macro-unit">Sugar g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalSatFat">0</div><div class="ds-macro-unit">Sat.Fat g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalProtein">@initProtein</div><div class="ds-macro-unit">Protein g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalCarbs">@initCarbs</div><div class="ds-macro-unit">Carbs g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalFat">@initFat</div><div class="ds-macro-unit">Fat g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalFiber">@initFiber</div><div class="ds-macro-unit">Fiber g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalSugar">@initSugar</div><div class="ds-macro-unit">Sugar g</div></div>
+        <div class="ds-macro"><div class="ds-macro-val" id="totalSatFat">@initSatFat</div><div class="ds-macro-unit">Sat.Fat g</div></div>
+        @* <div class="ds-macro"><div class="ds-macro-val" id="totalWater">@initWater</div><div class="ds-macro-unit">Water L</div></div> *@
     </div>
 </div>
 
-<!-- ═══════ MEALS ═══════ -->
 <div class="meals-header">
     <h2>MEALS</h2>
     <button class="btn-add-meal" onclick="openCustomMealPrompt()">＋ Add Meal</button>
 </div>
+<div class="meals-list" id="mealsList"></div>
 
-<div class="meals-list" id="mealsList">
-    <!-- Default meals + dynamic custom meals rendered here -->
-</div>
-
-<!-- ═══════ SAVE TODAY'S DIET ═══════ -->
 <div class="save-row">
     <form method="post" action="/Diet/SaveTodaysDiet" id="saveDietForm">
         @Html.AntiForgeryToken()
@@ -882,37 +882,27 @@
     </form>
 </div>
 
-<!-- ═══════ MEAL MODAL ═══════ -->
+<!-- MEAL MODAL -->
 <div class="modal-overlay" id="mealModalOverlay" onclick="if(event.target.id==='mealModalOverlay')closeMealModal()">
-    <div class="meal-modal" id="mealModal">
+    <div class="meal-modal">
         <button class="modal-close" onclick="closeMealModal()">✕</button>
         <div class="modal-meal-name" id="modalMealName">Breakfast</div>
         <div class="modal-meal-sub">Add items or recipes to this meal.</div>
-
-        <!-- Mini nutrient summary -->
         <div class="mini-ns">
             <div class="mns-item"><div class="mns-val" id="mnsCalories">0</div><div class="mns-unit">kcal</div></div>
             <div class="mns-item"><div class="mns-val" id="mnsProtein">0</div><div class="mns-unit">protein</div></div>
             <div class="mns-item"><div class="mns-val" id="mnsCarbs">0</div><div class="mns-unit">carbs</div></div>
             <div class="mns-item"><div class="mns-val" id="mnsFat">0</div><div class="mns-unit">fat</div></div>
         </div>
-
-        <!-- Search (items + recipes) -->
-        <div style="margin-bottom:6px">
-            <label>Search Items &amp; Recipes</label>
-        </div>
+        <div style="margin-bottom:6px"><label>Search Items &amp; Recipes</label></div>
         <div class="search-wrap" id="modalSearchWrap">
             <span class="search-icon">🔍</span>
             <input type="text" id="modalSearch" placeholder="Type to search…" autocomplete="off" oninput="onModalSearch(this.value)" />
             <div class="search-spinner" id="modalSpinner"></div>
             <div class="search-dropdown" id="modalDropdown"></div>
         </div>
-
         <div class="entries-label">Items in this Meal</div>
-        <div class="entries-list" id="modalEntries">
-            <span style="font-size:.82rem;color:var(--muted)">Nothing added yet.</span>
-        </div>
-
+        <div class="entries-list" id="modalEntries"><span style="font-size:.82rem;color:var(--muted)">Nothing added yet.</span></div>
         <div class="modal-actions">
             <button type="button" class="btn-modal-cancel" onclick="closeMealModal()">Cancel</button>
             <button type="button" class="btn-modal-save" onclick="saveMeal()">✦ Save Meal</button>
@@ -920,7 +910,7 @@
     </div>
 </div>
 
-<!-- ═══════ CUSTOM MEAL NAME PROMPT ═══════ -->
+<!-- CUSTOM MEAL NAME PROMPT -->
 <div class="custom-meal-overlay" id="customMealOverlay" onclick="if(event.target.id==='customMealOverlay')closeCustomMeal()">
     <div class="custom-meal-box">
         <div class="cmb-title">NEW MEAL</div>
@@ -936,51 +926,106 @@
 
 @section Scripts {
     <script>
-        /* ═══════════════════════════════════════════════════════════
-           DATA MODEL
-           meals = [ { id, name, entries: [ { type:'item'|'recipe', id, name, cal, protein, carbs, satFat, unsatFat, fiber, sugar, amount } ] } ]
-        ═══════════════════════════════════════════════════════════ */
+        // ─── SERVER DATA ─────────────────────────────────────────────────────────────
+        // DB_MEALS: array of today's saved meal rows from the Meal table.
+        // Shape: [ { mid, name, calories, protein, carbs, satFat, unsatFat, fiber, sugar, amount } ]
+        const DB_MEALS = @Html.Raw(Model.MealsJson);
 
-        const DEFAULT_MEALS = [
-            { id:'breakfast', name:'Breakfast', icon:'🌅', entries:[] },
-            { id:'lunch',     name:'Lunch',     icon:'☀️',  entries:[] },
-            { id:'dinner',    name:'Dinner',    icon:'🌙', entries:[] },
+        // ─── SLOT DEFAULTS ───────────────────────────────────────────────────────────
+        const SLOT_DEFAULTS = [
+            { slotName:'Breakfast', icon:'🌅' },
+            { slotName:'Lunch',     icon:'☀️'  },
+            { slotName:'Dinner',    icon:'🌙' },
         ];
 
-        let meals = DEFAULT_MEALS.map(m => ({...m, entries:[...m.entries]}));
-        let activeMealId   = null;
-        let pendingEntry   = null;
-        let searchTimer    = null;
+        // ─── RUNTIME STATE ───────────────────────────────────────────────────────────
+        let meals             = [];
+        let activeMealId      = null;
+        let pendingEntry      = null;
+        let searchTimer       = null;
+        let customMealCounter = 0;
 
-        /* ─── RENDER MEAL CARDS ─────────────────────────────────── */
+        // ─── INIT ────────────────────────────────────────────────────────────────────
+        (function init() {
+            // 1. Create the three default meal slots
+            SLOT_DEFAULTS.forEach(s => {
+                meals.push({
+                    id: s.slotName.toLowerCase(),
+                    dbMid: null,
+                    name: s.slotName,
+                    icon: s.icon,
+                    entries: [],
+                });
+            });
+
+            // 2. Merge today's DB meals into the slots.
+            //    Each DB meal is represented as one "saved" entry so the nutrient
+            //    totals shown per meal card match what was stored.
+            DB_MEALS.forEach(dbm => {
+                const slot = meals.find(m => m.name.toLowerCase() === dbm.name.toLowerCase());
+                const savedEntry = {
+                    type        : 'saved',
+                    id          : dbm.mid,
+                    name        : dbm.name,
+                    calories    : dbm.calories,
+                    protein     : dbm.protein,
+                    carbs       : dbm.carbs,
+                    satFat      : dbm.satFat,
+                    unsatFat    : dbm.unsatFat,
+                    fiber       : dbm.fiber,
+                    sugar       : dbm.sugar,
+                    enteredAmount: dbm.amount,
+                };
+                if (slot) {
+                    slot.dbMid   = dbm.mid;
+                    slot.entries = [savedEntry];
+                } else {
+                    // Custom meal from a previous save
+                    customMealCounter++;
+                    meals.push({
+                        id      : 'db_' + dbm.mid,
+                        dbMid   : dbm.mid,
+                        name    : dbm.name,
+                        icon    : '🍴',
+                        entries : [savedEntry],
+                    });
+                }
+            });
+
+            renderMeals();
+            // recalcDailyTotals() is called AFTER meals are populated so it
+            // correctly sums the seeded entries — and the DOM now shows the right
+            // numbers instead of 0.
+            recalcDailyTotals();
+        })();
+
+        // ─── RENDER MEAL CARDS ───────────────────────────────────────────────────────
         function renderMeals() {
             const container = document.getElementById('mealsList');
             container.innerHTML = meals.map(meal => {
-                const totals = calcTotals(meal.entries);
+                const t = calcTotals(meal.entries);
                 return `
                 <div class="meal-card" id="mcard-${meal.id}">
                     <div class="meal-header" onclick="openMealModal('${meal.id}')">
                         <div class="mh-left">
-                            <span class="meal-icon">${meal.icon||'🍴'}</span>
+                            <span class="meal-icon">${meal.icon || '🍴'}</span>
                             <div>
                                 <div class="meal-name">${escHtml(meal.name)}</div>
-                                <div class="meal-kcal">${totals.calories} kcal · ${meal.entries.length} item${meal.entries.length!==1?'s':''}</div>
+                                <div class="meal-kcal">${t.calories} kcal · ${meal.entries.length} item${meal.entries.length !== 1 ? 's' : ''}</div>
                             </div>
                         </div>
                         <div class="mh-right">
-                            <span style="font-size:.78rem;color:var(--muted)">${totals.protein}g P · ${totals.carbs}g C · ${totals.satFat+totals.unsatFat}g F</span>
+                            <span style="font-size:.78rem;color:var(--muted)">${t.protein}g P · ${t.carbs}g C · ${t.satFat + t.unsatFat}g F</span>
                             <span class="meal-expand">▾</span>
                         </div>
                     </div>
                 </div>`;
             }).join('');
-            recalcDailyTotals();
         }
 
-        /* ─── DAILY TOTALS ──────────────────────────────────────── */
+        // ─── DAILY SUMMARY ───────────────────────────────────────────────────────────
         function recalcDailyTotals() {
-            const all = meals.flatMap(m => m.entries);
-            const t = calcTotals(all);
+            const t = calcTotals(meals.flatMap(m => m.entries));
             setText('totalCalories', t.calories);
             setText('totalProtein',  t.protein);
             setText('totalCarbs',    t.carbs);
@@ -990,7 +1035,7 @@
             setText('totalSatFat',   t.satFat);
         }
 
-        /* ─── MEAL MODAL ────────────────────────────────────────── */
+        // ─── MEAL MODAL ──────────────────────────────────────────────────────────────
         function openMealModal(mealId) {
             activeMealId = mealId;
             const meal = meals.find(m => m.id === mealId);
@@ -1015,19 +1060,19 @@
             const meal = meals.find(m => m.id === activeMealId);
             const t = calcTotals(meal.entries);
             setText('mnsCalories', t.calories); setText('mnsProtein', t.protein);
-            setText('mnsCarbs', t.carbs); setText('mnsFat', t.satFat + t.unsatFat);
+            setText('mnsCarbs',    t.carbs);    setText('mnsFat',     t.satFat + t.unsatFat);
 
             const list = document.getElementById('modalEntries');
             if (!meal.entries.length) {
                 list.innerHTML = '<span style="font-size:.82rem;color:var(--muted)">Nothing added yet.</span>';
                 return;
             }
-            list.innerHTML = meal.entries.map((e,i) => `
+            list.innerHTML = meal.entries.map((e, i) => `
                 <div class="entry-chip">
                     <div class="ec-left">
                         <div class="ec-dot ${e.type}"></div>
                         <span class="ec-name">${escHtml(e.name)}</span>
-                        <span class="ec-tag ${e.type==='recipe'?'recipe-tag':''}">${e.type}</span>
+                        <span class="ec-tag ${e.type === 'recipe' ? 'recipe-tag' : e.type === 'saved' ? 'saved-tag' : ''}">${e.type === 'saved' ? 'saved' : e.type}</span>
                         <span class="ec-badge">${e.enteredAmount}g</span>
                         <span class="ec-macros">${e.calories} kcal · ${e.protein}g P · ${e.carbs}g C</span>
                     </div>
@@ -1036,17 +1081,16 @@
         }
 
         function removeEntry(idx) {
-            const meal = meals.find(m => m.id === activeMealId);
-            meal.entries.splice(idx, 1);
-            renderModalEntries(); renderMeals();
+            meals.find(m => m.id === activeMealId).entries.splice(idx, 1);
+            renderModalEntries(); renderMeals(); recalcDailyTotals();
         }
 
         function saveMeal() {
             if (pendingEntry) confirmModalAmount();
-            renderMeals(); closeMealModal();
+            renderMeals(); recalcDailyTotals(); closeMealModal();
         }
 
-        /* ─── SEARCH (items + recipes) ─────────────────────────── */
+        // ─── SEARCH ──────────────────────────────────────────────────────────────────
         function onModalSearch(val) {
             clearTimeout(searchTimer);
             const dd = document.getElementById('modalDropdown');
@@ -1061,8 +1105,8 @@
             const sp = document.getElementById('modalSpinner');
             try {
                 const [items, recipes] = await Promise.all([
-                    fetch(`/Diet/SearchItems?q=${encodeURIComponent(q)}`).then(r=>r.json()),
-                    fetch(`/Diet/SearchRecipes?q=${encodeURIComponent(q)}`).then(r=>r.json()),
+                    fetch(`/Diet/SearchItems?q=${encodeURIComponent(q)}`).then(r => r.json()),
+                    fetch(`/Diet/SearchRecipes?q=${encodeURIComponent(q)}`).then(r => r.json()),
                 ]);
                 sp.classList.remove('active');
                 renderModalDropdown(items, recipes);
@@ -1075,16 +1119,17 @@
 
         function renderModalDropdown(items, recipes) {
             const dd = document.getElementById('modalDropdown');
-            const rows = [];
-            recipes.forEach(r => rows.push({ type:'recipe', id:r.rid, name:r.name, calories:r.calories, protein:r.protein, carbs:r.carbs, satFat:r.satFat, unsatFat:r.unsatFat, fiber:r.fiber, sugar:r.sugar, amount:r.amount }));
-            items.forEach(i   => rows.push({ type:'item',   id:i.iid, name:i.name, calories:i.calories, protein:i.protein, carbs:i.carbs, satFat:i.satFat, unsatFat:i.unsatFat, fiber:i.fiber, sugar:i.sugar, amount:i.amount }));
-            if (!rows.length) { dd.innerHTML='<div class="search-empty">No results found.</div>'; dd.classList.add('open'); return; }
+            const rows = [
+                ...recipes.map(r => ({ type:'recipe', id:r.rid, name:r.name, calories:r.calories, protein:r.protein, carbs:r.carbs, satFat:r.satFat, unsatFat:r.unsatFat, fiber:r.fiber, sugar:r.sugar, amount:r.amount })),
+                ...items.map(i   => ({ type:'item',   id:i.iid, name:i.name, calories:i.calories, protein:i.protein, carbs:i.carbs, satFat:i.satFat, unsatFat:i.unsatFat, fiber:i.fiber, sugar:i.sugar, amount:i.amount })),
+            ];
+            if (!rows.length) { dd.innerHTML = '<div class="search-empty">No results found.</div>'; dd.classList.add('open'); return; }
             dd.innerHTML = rows.map(r => `
                 <div class="search-item" onclick='pickModalEntry(${JSON.stringify(r)})'>
                     <span class="si-name">${escHtml(r.name)}</span>
                     <span class="si-meta">
-                        <span class="si-tag ${r.type==='recipe'?'recipe':''}">${r.type}</span>
-                        ${r.calories} kcal · ${r.amount||100}g
+                        <span class="si-tag ${r.type === 'recipe' ? 'recipe' : ''}">${r.type}</span>
+                        ${r.calories} kcal · ${r.amount || 100}g
                     </span>
                 </div>`).join('');
             dd.classList.add('open');
@@ -1101,42 +1146,46 @@
             const base = entry.amount || 100;
             document.getElementById('amountPromptModal')?.remove();
             const p = document.createElement('div');
-            p.className='amount-prompt'; p.id='amountPromptModal';
-            p.innerHTML=`<div class="amount-prompt-label">How much <span>${escHtml(entry.name)}</span>?<div style="font-size:.72rem;color:var(--muted);margin-top:2px">Base ${base}g — nutrients scale.</div></div>
-                <input type="number" id="modalAmountInput" placeholder="${base}" min="1" value="${base}" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmModalAmount();}" />
+            p.className = 'amount-prompt'; p.id = 'amountPromptModal';
+            p.innerHTML = `
+                <div class="amount-prompt-label">How much <span>${escHtml(entry.name)}</span>?
+                    <div style="font-size:.72rem;color:var(--muted);margin-top:2px">Base ${base}g — nutrients scale.</div>
+                </div>
+                <input type="number" id="modalAmountInput" placeholder="${base}" min="1" value="${base}"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();confirmModalAmount();}" />
                 <span class="amount-prompt-unit">g</span>
                 <button type="button" class="btn-confirm" onclick="confirmModalAmount()">Add ✓</button>`;
             document.getElementById('modalSearchWrap').insertAdjacentElement('afterend', p);
-            setTimeout(()=>document.getElementById('modalAmountInput')?.focus(), 50);
+            setTimeout(() => document.getElementById('modalAmountInput')?.focus(), 50);
         }
 
         function confirmModalAmount() {
             if (!pendingEntry) return;
-            const entered = parseFloat(document.getElementById('modalAmountInput')?.value) || (pendingEntry.amount||100);
-            const ratio   = entered / (pendingEntry.amount||100);
-            const scaled = {
-                calories : Math.round((pendingEntry.calories||0)*ratio),
-                protein  : Math.round((pendingEntry.protein||0)*ratio),
-                carbs    : Math.round((pendingEntry.carbs||0)*ratio),
-                satFat   : Math.round((pendingEntry.satFat||0)*ratio),
-                unsatFat : Math.round((pendingEntry.unsatFat||0)*ratio),
-                fiber    : Math.round((pendingEntry.fiber||0)*ratio),
-                sugar    : Math.round((pendingEntry.sugar||0)*ratio),
+            const entered = parseFloat(document.getElementById('modalAmountInput')?.value) || (pendingEntry.amount || 100);
+            const ratio   = entered / (pendingEntry.amount || 100);
+            const scaled  = {
+                calories : Math.round((pendingEntry.calories || 0) * ratio),
+                protein  : Math.round((pendingEntry.protein  || 0) * ratio),
+                carbs    : Math.round((pendingEntry.carbs    || 0) * ratio),
+                satFat   : Math.round((pendingEntry.satFat   || 0) * ratio),
+                unsatFat : Math.round((pendingEntry.unsatFat || 0) * ratio),
+                fiber    : Math.round((pendingEntry.fiber    || 0) * ratio),
+                sugar    : Math.round((pendingEntry.sugar    || 0) * ratio),
             };
-            const meal = meals.find(m => m.id === activeMealId);
-            meal.entries.push({ ...pendingEntry, ...scaled, enteredAmount: entered });
+            meals.find(m => m.id === activeMealId).entries.push({
+                ...pendingEntry, ...scaled, enteredAmount: entered,
+            });
             pendingEntry = null;
             document.getElementById('amountPromptModal')?.remove();
-            renderModalEntries(); renderMeals();
+            renderModalEntries(); renderMeals(); recalcDailyTotals();
         }
 
-        /* ─── CUSTOM MEAL ───────────────────────────────────────── */
-        let customMealCounter = 0;
+        // ─── CUSTOM MEAL ─────────────────────────────────────────────────────────────
         function openCustomMealPrompt() {
             document.getElementById('customMealInput').value = '';
             document.getElementById('customMealOverlay').classList.add('open');
             document.body.style.overflow = 'hidden';
-            setTimeout(()=>document.getElementById('customMealInput').focus(),50);
+            setTimeout(() => document.getElementById('customMealInput').focus(), 50);
         }
         function closeCustomMeal() {
             document.getElementById('customMealOverlay').classList.remove('open');
@@ -1147,57 +1196,58 @@
             if (!name) return;
             customMealCounter++;
             const icons = ['🥗','🥘','🍱','🌮','🥙','🍜'];
-            meals.push({ id:'custom_' + customMealCounter, name, icon: icons[customMealCounter % icons.length], entries:[] });
-            renderMeals();
-            closeCustomMeal();
+            meals.push({ id:'custom_'+customMealCounter, dbMid:null, name, icon:icons[customMealCounter % icons.length], entries:[] });
+            renderMeals(); closeCustomMeal();
         }
 
-        /* ─── SAVE TODAY'S DIET ─────────────────────────────────── */
+        // ─── SAVE TODAY'S DIET ───────────────────────────────────────────────────────
         function syncDietHiddenFields() {
             if (pendingEntry) confirmModalAmount();
-            const all = meals.flatMap(m => m.entries);
-            const t = calcTotals(all);
-            setVal('hdCalories',  t.calories);
-            setVal('hdProtein',   t.protein);
-            setVal('hdCarbs',     t.carbs);
-            setVal('hdSatFat',    t.satFat);
-            setVal('hdUnsatFat',  t.unsatFat);
-            setVal('hdFiber',     t.fiber);
-            setVal('hdSugar',     t.sugar);
-            setVal('hdMealsJson', JSON.stringify(meals.map(m => ({
-                name: m.name,
-                calories: calcTotals(m.entries).calories,
-                protein:  calcTotals(m.entries).protein,
-                carbs:    calcTotals(m.entries).carbs,
-                satFat:   calcTotals(m.entries).satFat,
-                unsatFat: calcTotals(m.entries).unsatFat,
-                fiber:    calcTotals(m.entries).fiber,
-                sugar:    calcTotals(m.entries).sugar,
-                amount:   m.entries.reduce((s,e)=>s+e.enteredAmount,0),
-            }))));
+
+            const t = calcTotals(meals.flatMap(m => m.entries));
+            setVal('hdCalories', t.calories); setVal('hdProtein',  t.protein);
+            setVal('hdCarbs',    t.carbs);    setVal('hdSatFat',   t.satFat);
+            setVal('hdUnsatFat', t.unsatFat); setVal('hdFiber',    t.fiber);
+            setVal('hdSugar',    t.sugar);
+
+            setVal('hdMealsJson', JSON.stringify(meals.map(m => {
+                const mt = calcTotals(m.entries);
+                return {
+                    dbMid    : m.dbMid ?? null,
+                    name     : m.name,
+                    calories : mt.calories, protein  : mt.protein,
+                    carbs    : mt.carbs,   satFat   : mt.satFat,
+                    unsatFat : mt.unsatFat, fiber   : mt.fiber,
+                    sugar    : mt.sugar,
+                    amount   : m.entries.reduce((s, e) => s + (e.enteredAmount || 0), 0),
+                };
+            })));
         }
 
-        /* ─── UTILS ─────────────────────────────────────────────── */
+        // ─── UTILS ───────────────────────────────────────────────────────────────────
         function calcTotals(entries) {
-            return entries.reduce((a,e)=>{ a.calories+=e.calories||0; a.protein+=e.protein||0; a.carbs+=e.carbs||0; a.satFat+=e.satFat||0; a.unsatFat+=e.unsatFat||0; a.fiber+=e.fiber||0; a.sugar+=e.sugar||0; return a; },
-                {calories:0,protein:0,carbs:0,satFat:0,unsatFat:0,fiber:0,sugar:0});
+            return entries.reduce((a, e) => {
+                a.calories  += e.calories  || 0; a.protein  += e.protein  || 0;
+                a.carbs     += e.carbs     || 0; a.satFat   += e.satFat   || 0;
+                a.unsatFat  += e.unsatFat  || 0; a.fiber    += e.fiber    || 0;
+                a.sugar     += e.sugar     || 0; return a;
+            }, { calories:0, protein:0, carbs:0, satFat:0, unsatFat:0, fiber:0, sugar:0 });
         }
-        function setText(id,v){ const el=document.getElementById(id); if(el)el.textContent=v; }
-        function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v; }
-        function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+        function setVal(id,  v) { const el = document.getElementById(id); if (el) el.value = v; }
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
 
         document.addEventListener('click', e => {
             if (!e.target.closest('#modalSearchWrap') && !e.target.closest('#amountPromptModal'))
                 document.getElementById('modalDropdown')?.classList.remove('open');
         });
         document.addEventListener('keydown', e => {
-            if (e.key==='Escape') {
+            if (e.key === 'Escape') {
                 closeMealModal(); closeCustomMeal();
-                document.getElementById('amountPromptModal')?.remove(); pendingEntry=null;
+                document.getElementById('amountPromptModal')?.remove(); pendingEntry = null;
             }
         });
-
-        // Init
-        renderMeals();
     </script>
 }

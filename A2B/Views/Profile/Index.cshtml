@@ -1,0 +1,425 @@
+﻿@model A2B.Models.User
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --lime: #c8f135;
+            --lime-10: rgba(200,241,53,.10);
+            --lime-20: rgba(200,241,53,.20);
+            --bg: #0b0e0f;
+            --surf: #131718;
+            --surf2: #1a1f21;
+            --border: #232a2c;
+            --border2: #2d3537;
+            --white: #eef2ec;
+            --muted: #6b7a6e;
+            --danger: #ff6b6b;
+            --rad: 14px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ── LEFT: identity card ── */
+        .identity-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: var(--rad);
+            padding: 32px 28px;
+            position: sticky;
+            top: 80px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--lime-10);
+            border: 2px solid var(--lime-20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 18px;
+        }
+
+        .id-name {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .id-username {
+            font-size: .85rem;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 4px;
+            margin-bottom: 20px;
+        }
+
+        .id-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .id-stat:last-child {
+                border-bottom: none;
+            }
+
+        .id-stat-label {
+            font-size: .75rem;
+            color: var(--muted);
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        .id-stat-val {
+            font-size: .9rem;
+            font-weight: 500;
+        }
+
+        /* ── RIGHT: forms ── */
+        .forms-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .form-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: var(--rad);
+            padding: 28px 32px;
+        }
+
+        .fc-title {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .fc-sub {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-full {
+            grid-column: 1/-1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: .72rem;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input[type=text], input[type=email], input[type=password], input[type=number] {
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--white);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: var(--lime);
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0 16px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+            .form-divider::before, .form-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border2);
+            }
+
+        .btn-save {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--lime);
+            color: #0b0e0f;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 28px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background .2s,transform .2s;
+        }
+
+            .btn-save:hover {
+                background: #a3c72a;
+                transform: translateY(-1px);
+            }
+
+        .alert {
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: .84rem;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: var(--lime-10);
+            border: 1px solid var(--lime-20);
+            color: var(--lime);
+        }
+
+        .alert-danger {
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.2);
+            color: var(--danger);
+        }
+
+        /* progress bar (current vs target weight) */
+        .weight-progress {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .wp-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: .75rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .wp-bar {
+            height: 6px;
+            background: var(--border2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .wp-fill {
+            height: 100%;
+            background: var(--lime);
+            border-radius: 3px;
+            transition: width .6s ease;
+        }
+
+        @@media (max-width:900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .identity-card {
+                position: static;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+@{
+    // Progress: clamp 0–100%
+    double progress = 0;
+    if (Model.CurrWeight.HasValue && Model.TarWeight.HasValue && Model.CurrWeight > 0)
+    {
+        // If goal is to lose weight: progress = (start assumed equal to curr for now)
+        // Simple display: how close is currWeight to tarWeight relative to starting somewhere
+        // We show the absolute difference shrunk toward 0
+        progress = Model.CurrWeight == Model.TarWeight ? 100 :
+            Math.Max(0, Math.Min(100, 100.0 - Math.Abs((double)(Model.CurrWeight - Model.TarWeight)) / Math.Max(Model.CurrWeight.Value, 1) * 100));
+    }
+}
+
+<!-- PAGE HEADING -->
+<div style="margin-bottom:32px">
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3rem);letter-spacing:1px">
+        MY <span style="color:var(--lime)">PROFILE</span>
+    </h1>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:5px">Manage your personal details and account security.</p>
+</div>
+
+<div class="profile-grid">
+
+    <!-- ── IDENTITY CARD ── -->
+    <div class="identity-card">
+        <div class="avatar">👤</div>
+        <div class="id-name">@(Model.Name ?? Model.Username ?? "—")</div>
+        <div class="id-username">@@​@(Model.Username ?? "no username")</div>
+
+        <div class="id-stat">
+            <span class="id-stat-label">Age</span>
+            <span class="id-stat-val">@(Model.Age.HasValue ? $"{Model.Age} yrs" : "—")</span>
+        </div>
+        <div class="id-stat">
+            <span class="id-stat-label">Height</span>
+            <span class="id-stat-val">@(Model.Height.HasValue ? $"{Model.Height} cm" : "—")</span>
+        </div>
+        <div class="id-stat">
+            <span class="id-stat-label">Current Weight</span>
+            <span class="id-stat-val">@(Model.CurrWeight.HasValue ? $"{Model.CurrWeight} kg" : "—")</span>
+        </div>
+        <div class="id-stat">
+            <span class="id-stat-label">Target Weight</span>
+            <span class="id-stat-val" style="color:var(--lime)">@(Model.TarWeight.HasValue ? $"{Model.TarWeight} kg" : "—")</span>
+        </div>
+        <div class="id-stat">
+            <span class="id-stat-label">Body Fat</span>
+            <span class="id-stat-val">@(Model.FatPerc.HasValue ? $"{Model.FatPerc}%" : "—")</span>
+        </div>
+
+        @if (Model.CurrWeight.HasValue && Model.TarWeight.HasValue)
+        {
+            <div class="weight-progress">
+                <div class="wp-label">
+                    <span>Current: @Model.CurrWeight kg</span>
+                    <span>Target: @Model.TarWeight kg</span>
+                </div>
+                <div class="wp-bar">
+                    <div class="wp-fill" style="width:@((int)progress)%"></div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- ── FORMS ── -->
+    <div class="forms-col">
+
+        <!-- PROFILE INFO FORM -->
+        <div class="form-card">
+            <div class="fc-title">PERSONAL INFO</div>
+            <div class="fc-sub">Update your name, username, email and body stats.</div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+
+            <form method="post" action="/Profile/UpdateInfo">
+                @Html.AntiForgeryToken()
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="Name" value="@Model.Name" placeholder="Alex Smith" />
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="Username" value="@Model.Username" placeholder="alexsmith" />
+                    </div>
+                    <div class="form-group form-full">
+                        <label>Email</label>
+                        <input type="email" name="Email" value="@Model.Email" placeholder="you@example.com" />
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="Age" value="@Model.Age" placeholder="25" min="10" max="120" />
+                    </div>
+                    <div class="form-group">
+                        <label>Height (cm)</label>
+                        <input type="number" name="Height" value="@Model.Height" placeholder="170" min="100" max="250" />
+                    </div>
+                </div>
+
+                <div class="form-divider">Body Stats</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Current Weight (kg)</label>
+                        <input type="number" name="CurrWeight" value="@Model.CurrWeight" placeholder="70" min="30" max="300" />
+                    </div>
+                    <div class="form-group">
+                        <label>Target Weight (kg)</label>
+                        <input type="number" name="TarWeight" value="@Model.TarWeight" placeholder="65" min="30" max="300" />
+                    </div>
+                    <div class="form-group">
+                        <label>Body Fat %</label>
+                        <input type="number" name="FatPerc" value="@Model.FatPerc" placeholder="20" min="1" max="60" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">✦ Save Changes</button>
+            </form>
+        </div>
+
+        <!-- CHANGE PASSWORD FORM -->
+        <div class="form-card">
+            <div class="fc-title">CHANGE PASSWORD</div>
+            <div class="fc-sub">Use a strong password of at least 6 characters.</div>
+
+            @if (TempData["PwSuccess"] != null)
+            {
+                <div class="alert alert-success">@TempData["PwSuccess"]</div>
+            }
+            @if (TempData["PwError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["PwError"]</div>
+            }
+
+            <form method="post" action="/Profile/ChangePassword">
+                @Html.AntiForgeryToken()
+                <div class="form-group" style="margin-bottom:14px">
+                    <label>Current Password</label>
+                    <input type="password" name="CurrentPassword" placeholder="••••••••" required />
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="NewPassword" placeholder="••••••••" minlength="6" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="ConfirmPassword" placeholder="••••••••" minlength="6" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn-save">🔒 Update Password</button>
+            </form>
+        </div>
+
+    </div>
+</div>

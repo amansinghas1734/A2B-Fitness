@@ -27,5 +27,7 @@ public partial class Meal
 
     public int? Uid { get; set; }
 
+    public DateOnly? Tdate { get; set; }
+
     public virtual User? UidNavigation { get; set; }
 }

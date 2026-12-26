@@ -107,6 +107,7 @@ namespace A2B.Data
                 entity.Property(e => e.Protein).HasColumnName("protein");
                 entity.Property(e => e.SatFat).HasColumnName("sat_fat");
                 entity.Property(e => e.Sugar).HasColumnName("sugar");
+                entity.Property(e => e.Tdate).HasColumnName("tdate");
                 entity.Property(e => e.Uid).HasColumnName("uid");
                 entity.Property(e => e.UnsatFat).HasColumnName("unsat_fat");
 

@@ -168,7 +168,19 @@
         .nav-user {
             font-size: 0.85rem;
             color: var(--muted);
+            text-decoration: none;
+            border-radius: 7px;
+            padding: 6px 12px;
+            transition: color .2s, background .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
+
+            .nav-user:hover {
+                color: var(--lime);
+                background: var(--lime-10);
+            }
 
         .btn-logout {
             background: transparent;
@@ -220,7 +232,9 @@
             <a href="/Diet" class="@(action == "Index" && ctrl == "Diet" ? "active" : "")">Dashboard</a>
             <a href="/Diet/Items" class="@(action == "Items" ? "active" : "")">Items</a>
             <a href="/Diet/Recipes" class="@(action == "Recipes" ? "active" : "")">Recipes</a>
-            <div class="nav-dropdown">
+            <a href="/Diet/TodaysDiet" class="@(action == "TodaysDiet" ? "active" : "")"><span class="sub-icon">🥗</span>Today's Diet</a>
+            <a href="/Diet/TodaysWorkout" class="@(action == "TodaysWorkout" ? "active" : "")"><span class="sub-icon">💪</span>Today's Workout</a>
+            @* <div class="nav-dropdown">
                 <button class="nav-trigger @(action is "TodaysDiet" or "TodaysWorkout" ? "active" : "")">
                     Today's Log <span class="chev">▾</span>
                 </button>
@@ -228,12 +242,16 @@
                     <a href="/Diet/TodaysDiet" class="@(action == "TodaysDiet" ? "active" : "")"><span class="sub-icon">🥗</span>Today's Diet</a>
                     <a href="/Diet/TodaysWorkout" class="@(action == "TodaysWorkout" ? "active" : "")"><span class="sub-icon">💪</span>Today's Workout</a>
                 </div>
-            </div>
+            </div> *@
         </div>
         <div class="nav-right">
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <span class="nav-user">👋 @(User.FindFirst("FullName")?.Value ?? User.Identity.Name)</span>
+                <a href="/Profile" class="nav-user" style="cursor:pointer;transition:color .2s"
+                   title="Edit profile"
+                   onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color=''">
+                    👋 @(User.FindFirst("FullName")?.Value ?? User.Identity.Name)
+                </a>
                 <form method="post" action="/Home/Logout" style="display:inline">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn-logout">Log out</button>
