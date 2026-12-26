@@ -227,10 +227,20 @@ namespace A2B.Controllers
                 .OrderBy(m => m.Mid)
                 .ToListAsync();
 
+            // The user's ideal daily targets (Ideal table, set on the Profile page) shown beside today's totals
+            var ideal = await _context.Ideals.AsNoTracking().FirstOrDefaultAsync(i => i.Uid == uid);
+
             return View(new TodaysDietViewModel
             {
                 ExistingDiet  = existingDiet,
                 ExistingMeals = todaysMeals,
+                IdealCalories = ideal?.Calories ?? 0,
+                IdealProtein  = ideal?.Protein  ?? 0,
+                IdealCarbs    = ideal?.Carbs    ?? 0,
+                IdealSatFat   = ideal?.SatFat   ?? 0,
+                IdealUnsatFat = ideal?.UnsatFat ?? 0,
+                IdealFiber    = ideal?.Fiber    ?? 0,
+                IdealSugar    = ideal?.Sugar    ?? 0,
             });
         }
 

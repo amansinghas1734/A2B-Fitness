@@ -112,6 +112,14 @@
             color: var(--muted)
         }
 
+        .ds-cal-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            max-width: 260px
+        }
+
         .ds-macros {
             display: grid;
             grid-template-columns: repeat(6,1fr);
@@ -139,6 +147,27 @@
             letter-spacing: 1px;
             text-transform: uppercase;
             margin-top: 3px
+        }
+
+        .ds-ideal-label {
+            font-size: .65rem;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        .ds-progress-track {
+            height: 5px;
+            background: var(--border2);
+            border-radius: 999px;
+            overflow: hidden
+        }
+
+        .ds-progress-fill {
+            width: 0;
+            height: 100%;
+            background-color: #eee9df;
+            border-radius: inherit;
+            transition: width .25s ease
         }
 
         .meals-header {
@@ -848,15 +877,53 @@
     <div class="ds-label">Daily Totals</div>
     <div class="ds-main">
         <div class="ds-cal-val" id="totalCalories">@initCal</div>
-        <div class="ds-cal-label">kcal today</div>
+        <div class="ds-cal-meta">
+            <div class="ds-cal-label">kcal today</div>
+            <div class="ds-ideal-label">
+                Ideal: @(Model.IdealCalories > 0 ? $"{Model.IdealCalories} kcal" : "Not set")
+            </div>
+            <div class="ds-progress-track" aria-hidden="true">
+                <div class="ds-progress-fill" id="progressCalories"></div>
+            </div>
+        </div>
     </div>
     <div class="ds-macros">
-        <div class="ds-macro"><div class="ds-macro-val" id="totalProtein">@initProtein</div><div class="ds-macro-unit">Protein g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalCarbs">@initCarbs</div><div class="ds-macro-unit">Carbs g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalFat">@initFat</div><div class="ds-macro-unit">Fat g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalFiber">@initFiber</div><div class="ds-macro-unit">Fiber g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalSugar">@initSugar</div><div class="ds-macro-unit">Sugar g</div></div>
-        <div class="ds-macro"><div class="ds-macro-val" id="totalSatFat">@initSatFat</div><div class="ds-macro-unit">Sat.Fat g</div></div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalProtein">@initProtein</div>
+            <div class="ds-macro-unit">Protein g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealProtein > 0 ? $"{Model.IdealProtein} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressProtein"></div></div>
+        </div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalCarbs">@initCarbs</div>
+            <div class="ds-macro-unit">Carbs g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealCarbs > 0 ? $"{Model.IdealCarbs} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressCarbs"></div></div>
+        </div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalFat">@initFat</div>
+            <div class="ds-macro-unit">Fat g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealFat > 0 ? $"{Model.IdealFat} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressFat"></div></div>
+        </div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalFiber">@initFiber</div>
+            <div class="ds-macro-unit">Fiber g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealFiber > 0 ? $"{Model.IdealFiber} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressFiber"></div></div>
+        </div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalSugar">@initSugar</div>
+            <div class="ds-macro-unit">Sugar g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealSugar > 0 ? $"{Model.IdealSugar} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressSugar"></div></div>
+        </div>
+        <div class="ds-macro">
+            <div class="ds-macro-val" id="totalSatFat">@initSatFat</div>
+            <div class="ds-macro-unit">Sat.Fat g</div>
+            <div class="ds-ideal-label">Ideal: @(Model.IdealSatFat > 0 ? $"{Model.IdealSatFat} g" : "Not set")</div>
+            <div class="ds-progress-track" aria-hidden="true"><div class="ds-progress-fill" id="progressSatFat"></div></div>
+        </div>
         @* <div class="ds-macro"><div class="ds-macro-val" id="totalWater">@initWater</div><div class="ds-macro-unit">Water L</div></div> *@
     </div>
 </div>
@@ -930,6 +997,15 @@
         // DB_MEALS: array of today's saved meal rows from the Meal table.
         // Shape: [ { mid, name, calories, protein, carbs, satFat, unsatFat, fiber, sugar, amount } ]
         const DB_MEALS = @Html.Raw(Model.MealsJson);
+        const IDEAL_TARGETS = {
+            calories: @Model.IdealCalories,
+            protein: @Model.IdealProtein,
+            carbs: @Model.IdealCarbs,
+            fat: @Model.IdealFat,
+            fiber: @Model.IdealFiber,
+            sugar: @Model.IdealSugar,
+            satFat: @Model.IdealSatFat,
+        };
 
         // ─── SLOT DEFAULTS ───────────────────────────────────────────────────────────
         const SLOT_DEFAULTS = [
@@ -1033,6 +1109,20 @@
             setText('totalFiber',    t.fiber);
             setText('totalSugar',    t.sugar);
             setText('totalSatFat',   t.satFat);
+
+            updateGoalProgress('Calories', t.calories);
+            updateGoalProgress('Protein', t.protein);
+            updateGoalProgress('Carbs', t.carbs);
+            updateGoalProgress('Fat', t.satFat + t.unsatFat);
+            updateGoalProgress('Fiber', t.fiber);
+            updateGoalProgress('Sugar', t.sugar);
+            updateGoalProgress('SatFat', t.satFat);
+        }
+
+        function updateGoalProgress(metric, current) {
+            const target = IDEAL_TARGETS[metric.charAt(0).toLowerCase() + metric.slice(1)];
+            const fill = document.getElementById(`progress${metric}`);
+            if (fill) fill.style.width = target > 0 ? `${Math.min(100, current / target * 100)}%` : '0%';
         }
 
         // ─── MEAL MODAL ──────────────────────────────────────────────────────────────

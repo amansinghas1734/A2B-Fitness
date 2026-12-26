@@ -1,266 +1,133 @@
-﻿@model A2B.Models.User
+@model A2B.Models.User
 @{
     ViewData["Title"] = "My Profile";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 @section Styles {
-    <style>
-        :root {
-            --lime: #c8f135;
-            --lime-10: rgba(200,241,53,.10);
-            --lime-20: rgba(200,241,53,.20);
-            --bg: #0b0e0f;
-            --surf: #131718;
-            --surf2: #1a1f21;
-            --border: #232a2c;
-            --border2: #2d3537;
-            --white: #eef2ec;
-            --muted: #6b7a6e;
-            --danger: #ff6b6b;
-            --rad: 14px;
-        }
+<style>
+:root {
+    --lime:#c8f135; --lime-10:rgba(200,241,53,.10); --lime-20:rgba(200,241,53,.20);
+    --bg:#0b0e0f; --surf:#131718; --surf2:#1a1f21;
+    --border:#232a2c; --border2:#2d3537;
+    --white:#eef2ec; --muted:#6b7a6e; --danger:#ff6b6b; --rad:14px;
+}
 
-        .profile-grid {
-            display: grid;
-            grid-template-columns: 300px 1fr;
-            gap: 24px;
-            align-items: start;
-        }
+.profile-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    align-items: start;
+}
 
-        /* ── LEFT: identity card ── */
-        .identity-card {
-            background: var(--surf);
-            border: 1px solid var(--border);
-            border-radius: var(--rad);
-            padding: 32px 28px;
-            position: sticky;
-            top: 80px;
-        }
+/* ── LEFT: identity card ── */
+.identity-card {
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: var(--rad); padding: 32px 28px;
+    position: sticky; top: 80px;
+}
+.avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--lime-10); border: 2px solid var(--lime-20);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 18px;
+}
+.id-name { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:1px; text-align:center; }
+.id-username { font-size:.85rem; color:var(--muted); text-align:center; margin-top:4px; margin-bottom:20px; }
+.id-stat { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+.id-stat:last-child { border-bottom:none; }
+.id-stat-label { font-size:.75rem; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; }
+.id-stat-val { font-size:.9rem; font-weight:500; }
 
-        .avatar {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: var(--lime-10);
-            border: 2px solid var(--lime-20);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            margin: 0 auto 18px;
-        }
+/* ── RIGHT: forms ── */
+.forms-col { display:flex; flex-direction:column; gap:24px; }
 
-        .id-name {
-            font-family: 'Bebas Neue',sans-serif;
-            font-size: 1.8rem;
-            letter-spacing: 1px;
-            text-align: center;
-        }
+.form-card {
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: var(--rad); padding: 28px 32px;
+}
+.fc-title { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:1px; margin-bottom:4px; }
+.fc-sub   { font-size:.82rem; color:var(--muted); margin-bottom:24px; }
 
-        .id-username {
-            font-size: .85rem;
-            color: var(--muted);
-            text-align: center;
-            margin-top: 4px;
-            margin-bottom: 20px;
-        }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-full { grid-column:1/-1; }
+.form-group { display:flex; flex-direction:column; gap:7px; }
+label { font-size:.72rem; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); font-weight:500; }
+input[type=text],input[type=email],input[type=password],input[type=number] {
+    background:var(--bg); border:1px solid var(--border2);
+    border-radius:8px; padding:11px 14px; color:var(--white);
+    font-family:'DM Sans',sans-serif; font-size:.9rem; outline:none;
+    transition:border-color .2s; width:100%;
+}
+input:focus { border-color:var(--lime); }
 
-        .id-stat {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--border);
-        }
+.form-divider { display:flex; align-items:center; gap:12px; margin:20px 0 16px; color:var(--muted); font-size:.78rem; }
+.form-divider::before,.form-divider::after { content:''; flex:1; height:1px; background:var(--border2); }
 
-            .id-stat:last-child {
-                border-bottom: none;
-            }
+.btn-save {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--lime); color:#0b0e0f; border:none; border-radius:9px;
+    padding:11px 28px; font-family:'DM Sans',sans-serif; font-size:.9rem; font-weight:600;
+    cursor:pointer; margin-top:8px; transition:background .2s,transform .2s;
+}
+.btn-save:hover { background:#a3c72a; transform:translateY(-1px); }
 
-        .id-stat-label {
-            font-size: .75rem;
-            color: var(--muted);
-            letter-spacing: .5px;
-            text-transform: uppercase;
-        }
+.alert { border-radius:8px; padding:11px 14px; font-size:.84rem; margin-bottom:18px; }
+.alert-success { background:var(--lime-10); border:1px solid var(--lime-20); color:var(--lime); }
+.alert-danger   { background:rgba(255,107,107,.08); border:1px solid rgba(255,107,107,.2); color:var(--danger); }
 
-        .id-stat-val {
-            font-size: .9rem;
-            font-weight: 500;
-        }
+/* progress bar (current vs target weight) */
+.weight-progress { margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
+.wp-label { display:flex; justify-content:space-between; font-size:.75rem; color:var(--muted); margin-bottom:8px; }
+.wp-bar { height:6px; background:var(--border2); border-radius:3px; overflow:hidden; }
+.wp-fill { height:100%; background:var(--lime); border-radius:3px; transition:width .6s ease; }
 
-        /* ── RIGHT: forms ── */
-        .forms-col {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
+/* ── IDEAL VALUES ── */
+#ideals { scroll-margin-top: 90px; }
+.fc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:24px; }
+.fc-head .fc-sub { margin-bottom:0; }
+.ideal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.input-unit { position:relative; }
+.input-unit input { padding-right:44px; }
+.input-unit .unit {
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    font-size:.74rem; color:var(--muted); pointer-events:none;
+}
+.btn-ai {
+    flex-shrink:0; display:inline-flex; align-items:center; gap:7px;
+    background:transparent; color:var(--lime); border:1px solid var(--lime-20); border-radius:9px;
+    padding:9px 16px; font-family:'DM Sans',sans-serif; font-size:.84rem; font-weight:500;
+    cursor:pointer; transition:background .2s, border-color .2s;
+}
+.btn-ai:hover { background:var(--lime-10); border-color:var(--lime); }
+.ai-note {
+    display:none; margin-bottom:18px; padding:11px 14px; border-radius:8px;
+    background:var(--surf2); border:1px solid var(--border2); color:var(--muted); font-size:.84rem; line-height:1.5;
+}
+.ai-note.show { display:block; }
+.btn-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.btn-row .btn-save { margin-top:0; }
+.btn-cancel {
+    background:transparent; color:var(--muted); border:1px solid var(--border2); border-radius:9px;
+    padding:11px 24px; font-family:'DM Sans',sans-serif; font-size:.9rem; cursor:pointer;
+    transition:color .2s, border-color .2s;
+}
+.btn-cancel:hover { color:var(--white); border-color:var(--white); }
+@@media (max-width:900px) { .ideal-grid { grid-template-columns:1fr 1fr; } }
+@@media (max-width:520px) { .ideal-grid { grid-template-columns:1fr; } .fc-head { flex-direction:column; } }
 
-        .form-card {
-            background: var(--surf);
-            border: 1px solid var(--border);
-            border-radius: var(--rad);
-            padding: 28px 32px;
-        }
-
-        .fc-title {
-            font-family: 'Bebas Neue',sans-serif;
-            font-size: 1.5rem;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-
-        .fc-sub {
-            font-size: .82rem;
-            color: var(--muted);
-            margin-bottom: 24px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .form-full {
-            grid-column: 1/-1;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        label {
-            font-size: .72rem;
-            letter-spacing: .8px;
-            text-transform: uppercase;
-            color: var(--muted);
-            font-weight: 500;
-        }
-
-        input[type=text], input[type=email], input[type=password], input[type=number] {
-            background: var(--bg);
-            border: 1px solid var(--border2);
-            border-radius: 8px;
-            padding: 11px 14px;
-            color: var(--white);
-            font-family: 'DM Sans',sans-serif;
-            font-size: .9rem;
-            outline: none;
-            transition: border-color .2s;
-            width: 100%;
-        }
-
-        input:focus {
-            border-color: var(--lime);
-        }
-
-        .form-divider {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 20px 0 16px;
-            color: var(--muted);
-            font-size: .78rem;
-        }
-
-            .form-divider::before, .form-divider::after {
-                content: '';
-                flex: 1;
-                height: 1px;
-                background: var(--border2);
-            }
-
-        .btn-save {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--lime);
-            color: #0b0e0f;
-            border: none;
-            border-radius: 9px;
-            padding: 11px 28px;
-            font-family: 'DM Sans',sans-serif;
-            font-size: .9rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: background .2s,transform .2s;
-        }
-
-            .btn-save:hover {
-                background: #a3c72a;
-                transform: translateY(-1px);
-            }
-
-        .alert {
-            border-radius: 8px;
-            padding: 11px 14px;
-            font-size: .84rem;
-            margin-bottom: 18px;
-        }
-
-        .alert-success {
-            background: var(--lime-10);
-            border: 1px solid var(--lime-20);
-            color: var(--lime);
-        }
-
-        .alert-danger {
-            background: rgba(255,107,107,.08);
-            border: 1px solid rgba(255,107,107,.2);
-            color: var(--danger);
-        }
-
-        /* progress bar (current vs target weight) */
-        .weight-progress {
-            margin-top: 20px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border);
-        }
-
-        .wp-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: .75rem;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        .wp-bar {
-            height: 6px;
-            background: var(--border2);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .wp-fill {
-            height: 100%;
-            background: var(--lime);
-            border-radius: 3px;
-            transition: width .6s ease;
-        }
-
-        @@media (max-width:900px) {
-            .profile-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .identity-card {
-                position: static;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+@@media (max-width:900px) {
+    .profile-grid { grid-template-columns:1fr; }
+    .identity-card { position:static; }
+    .form-grid { grid-template-columns:1fr; }
+}
+</style>
 }
 
 @{
+    // The user's row in the Ideal table (null until they save ideals for the first time)
+    var ideal = ViewBag.Ideal as A2B.Models.Ideal;
+
     // Progress: clamp 0–100%
     double progress = 0;
     if (Model.CurrWeight.HasValue && Model.TarWeight.HasValue && Model.CurrWeight > 0)
@@ -269,7 +136,7 @@
         // Simple display: how close is currWeight to tarWeight relative to starting somewhere
         // We show the absolute difference shrunk toward 0
         progress = Model.CurrWeight == Model.TarWeight ? 100 :
-            Math.Max(0, Math.Min(100, 100.0 - Math.Abs((double)(Model.CurrWeight - Model.TarWeight)) / Math.Max(Model.CurrWeight.Value, 1) * 100));
+            Math.Max(0, Math.Min(100, 100.0 - Math.Abs((double)(Model.CurrWeight - Model.TarWeight)) / Math.Max(Model.CurrWeight.Value,1) * 100));
     }
 }
 
@@ -332,14 +199,8 @@
             <div class="fc-title">PERSONAL INFO</div>
             <div class="fc-sub">Update your name, username, email and body stats.</div>
 
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success">@TempData["Success"]</div>
-            }
-            @if (TempData["Error"] != null)
-            {
-                <div class="alert alert-danger">@TempData["Error"]</div>
-            }
+            @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+            @if (TempData["Error"]   != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 
             <form method="post" action="/Profile/UpdateInfo">
                 @Html.AntiForgeryToken()
@@ -387,19 +248,100 @@
             </form>
         </div>
 
+        <!-- IDEAL VALUES FORM -->
+        <div class="form-card" id="ideals">
+            <div class="fc-head">
+                <div>
+                    <div class="fc-title">IDEALS</div>
+                    <div class="fc-sub">Your ideal daily calories and macros. They appear next to your totals in Today's Diet.</div>
+                </div>
+                <button type="button" class="btn-ai" onclick="getIdealsWithAI()">✨ Get with AI</button>
+            </div>
+
+            @if (TempData["IdealSuccess"] != null) { <div class="alert alert-success">@TempData["IdealSuccess"]</div> }
+            @if (TempData["IdealError"]   != null) { <div class="alert alert-danger">@TempData["IdealError"]</div> }
+            <div class="ai-note" id="aiNote">AI suggestions are coming soon. For now, enter your ideal values manually below.</div>
+
+            <form method="post" action="/Profile/UpdateIdeals" id="idealForm">
+                @Html.AntiForgeryToken()
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Calories</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealCalories" id="idealCalories" value="@(ideal?.Calories)" placeholder="2200" min="0" max="20000" />
+                            <span class="unit">kcal</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Water</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealWater" id="idealWater" value="@(ideal?.Water)" placeholder="2500" min="0" max="20000" />
+                            <span class="unit">ml</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider">Macros</div>
+
+                <div class="ideal-grid">
+                    <div class="form-group">
+                        <label>Protein</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealProtein" id="idealProtein" value="@(ideal?.Protein)" placeholder="120" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Carbs</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealCarbs" id="idealCarbs" value="@(ideal?.Carbs)" placeholder="250" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fiber</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealFiber" id="idealFiber" value="@(ideal?.Fiber)" placeholder="30" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Sat. Fat</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealSatFat" id="idealSatFat" value="@(ideal?.SatFat)" placeholder="20" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unsat. Fat</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealUnsatFat" id="idealUnsatFat" value="@(ideal?.UnsatFat)" placeholder="45" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Sugar</label>
+                        <div class="input-unit">
+                            <input type="number" name="IdealSugar" id="idealSugar" value="@(ideal?.Sugar)" placeholder="50" min="0" max="20000" />
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn-save">✦ Save</button>
+                    <button type="button" class="btn-cancel" onclick="cancelIdeals()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
         <!-- CHANGE PASSWORD FORM -->
         <div class="form-card">
             <div class="fc-title">CHANGE PASSWORD</div>
             <div class="fc-sub">Use a strong password of at least 6 characters.</div>
 
-            @if (TempData["PwSuccess"] != null)
-            {
-                <div class="alert alert-success">@TempData["PwSuccess"]</div>
-            }
-            @if (TempData["PwError"] != null)
-            {
-                <div class="alert alert-danger">@TempData["PwError"]</div>
-            }
+            @if (TempData["PwSuccess"] != null) { <div class="alert alert-success">@TempData["PwSuccess"]</div> }
+            @if (TempData["PwError"]   != null) { <div class="alert alert-danger">@TempData["PwError"]</div> }
 
             <form method="post" action="/Profile/ChangePassword">
                 @Html.AntiForgeryToken()
@@ -423,3 +365,20 @@
 
     </div>
 </div>
+
+@section Scripts {
+<script>
+// Cancel: put the Ideals form back to the last saved values (nothing is sent to the server)
+function cancelIdeals() {
+    document.getElementById('idealForm').reset();
+    document.getElementById('aiNote').classList.remove('show');
+}
+
+// "Get with AI" placeholder. Later this will send the user's age, height, weights and goal to an
+// endpoint that asks the AI agent for ideal values, then fill the #idealCalories, #idealProtein,
+// #idealCarbs, #idealFiber, #idealSatFat, #idealUnsatFat, #idealSugar and #idealWater inputs with the reply.
+function getIdealsWithAI() {
+    document.getElementById('aiNote').classList.add('show');
+}
+</script>
+}

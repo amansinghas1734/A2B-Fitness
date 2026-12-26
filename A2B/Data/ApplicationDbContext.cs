@@ -43,9 +43,9 @@ namespace A2B.Data
 
             modelBuilder.Entity<Ideal>(entity =>
             {
-                entity
-                    .HasNoKey()
-                    .ToTable("ideals");
+                entity.HasKey(e => e.Uid);
+
+                entity.ToTable("ideals");
 
                 entity.Property(e => e.Calories).HasColumnName("calories");
                 entity.Property(e => e.Carbs).HasColumnName("carbs");
@@ -54,7 +54,7 @@ namespace A2B.Data
                 entity.Property(e => e.SatFat).HasColumnName("sat_fat");
                 entity.Property(e => e.Sugar).HasColumnName("sugar");
                 entity.Property(e => e.Uid)
-                    .ValueGeneratedOnAdd()
+                    .ValueGeneratedNever()
                     .HasColumnName("uid");
                 entity.Property(e => e.UnsatFat).HasColumnName("unsat_fat");
                 entity.Property(e => e.Water).HasColumnName("water");
