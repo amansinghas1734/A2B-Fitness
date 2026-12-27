@@ -2,9 +2,9 @@
 using A2B.Models;
 namespace A2B.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class A2BDbContext : DbContext
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+        public A2BDbContext(DbContextOptions<A2BDbContext> options) : base(options) { }
 
         public virtual DbSet<Exercise> Exercises { get; set; }
 
@@ -21,6 +21,8 @@ namespace A2B.Data
         public virtual DbSet<TodaysWorkout> TodaysWorkouts { get; set; }
 
         public virtual DbSet<User> Users { get; set; }
+
+        public virtual DbSet<WorkoutEntry> WorkoutEntries { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -39,6 +41,10 @@ namespace A2B.Data
                 entity.Property(e => e.Ename)
                     .HasMaxLength(50)
                     .HasColumnName("ename");
+                entity.Property(e => e.Uid).HasColumnName("uid");
+                entity.Property(e => e.MuscleGroup)
+                    .HasMaxLength(50)
+                    .HasColumnName("muscle_group");
             });
 
             modelBuilder.Entity<Ideal>(entity =>
@@ -107,7 +113,7 @@ namespace A2B.Data
                 entity.Property(e => e.Protein).HasColumnName("protein");
                 entity.Property(e => e.SatFat).HasColumnName("sat_fat");
                 entity.Property(e => e.Sugar).HasColumnName("sugar");
-                entity.Property(e => e.Tdate).HasColumnName("tdate");
+                entity.Property(e => e.TDate).HasColumnName("tdate");
                 entity.Property(e => e.Uid).HasColumnName("uid");
                 entity.Property(e => e.UnsatFat).HasColumnName("unsat_fat");
 
@@ -174,10 +180,39 @@ namespace A2B.Data
                 entity.Property(e => e.Steps).HasColumnName("steps");
                 entity.Property(e => e.Uid).HasColumnName("uid");
                 entity.Property(e => e.WorkoutDuration).HasColumnName("workout_duration");
+                entity.Property(e => e.DayType)
+                    .HasMaxLength(40)
+                    .HasColumnName("day_type");
 
                 entity.HasOne(d => d.UidNavigation).WithMany(p => p.TodaysWorkouts)
                     .HasForeignKey(d => d.Uid)
                     .HasConstraintName("todays_workout_uid_fkey");
+            });
+
+            modelBuilder.Entity<WorkoutEntry>(entity =>
+            {
+                entity.HasKey(e => e.Wid).HasName("workout_entries_pkey");
+
+                entity.ToTable("workout_entries");
+
+                entity.Property(e => e.Wid).HasColumnName("wid");
+                entity.Property(e => e.Uid).HasColumnName("uid");
+                entity.Property(e => e.TDate).HasColumnName("t_date");
+                entity.Property(e => e.Eid).HasColumnName("eid");
+                entity.Property(e => e.Sets).HasColumnName("sets");
+                entity.Property(e => e.Reps).HasColumnName("reps");
+                entity.Property(e => e.Weight)
+                    .HasPrecision(7, 2)
+                    .HasColumnName("weight");
+                entity.Property(e => e.CaloriesBurned).HasColumnName("calories_burned");
+
+                entity.HasIndex(e => new { e.Uid, e.TDate })
+                    .HasDatabaseName("IX_WorkoutEntries_User_Date");
+
+                entity.HasOne(d => d.UidNavigation).WithMany(p => p.WorkoutEntries)
+                    .HasForeignKey(d => d.Uid)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("workout_entries_uid_fkey");
             });
 
             modelBuilder.Entity<User>(entity =>

@@ -10,12 +10,12 @@ using A2B.Data;
 namespace A2B.Controllers
 {
     [Authorize]
-    public class DietController : Controller
+    public partial class DietController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly A2BDbContext _context;
         private readonly IWebHostEnvironment _env;
 
-        public DietController(ApplicationDbContext context, IWebHostEnvironment env)
+        public DietController(A2BDbContext context, IWebHostEnvironment env)
         {
             _context = context;
             _env = env;
@@ -220,10 +220,8 @@ namespace A2B.Controllers
                 .FirstOrDefaultAsync(d => d.Uid == uid && d.TDate == today);
 
             // Fetch today's meals using the TDate column on the Meal model.
-            // Prerequisite: run MIGRATION_ADD_TDATE.sql then add
-            //   public DateOnly TDate { get; set; }  to Models/Meal.cs
             var todaysMeals = await _context.Meals
-                .Where(m => m.Uid == uid && m.Tdate == today)
+                .Where(m => m.Uid == uid && m.TDate == today)
                 .OrderBy(m => m.Mid)
                 .ToListAsync();
 
@@ -281,7 +279,7 @@ namespace A2B.Controllers
                 {
                     // Remove all of today's saved meals
                     var existingMeals = await _context.Meals
-                        .Where(m => m.Uid == uid && m.Tdate == today)
+                        .Where(m => m.Uid == uid && m.TDate == today)
                         .ToListAsync();
                     _context.Meals.RemoveRange(existingMeals);
 
@@ -299,7 +297,7 @@ namespace A2B.Controllers
                             Sugar    = d.Sugar    ?? 0,
                             Amount   = d.Amount   ?? 0,
                             Uid      = uid,
-                            Tdate    = today,
+                            TDate    = today,
                         });
                     }
                 }

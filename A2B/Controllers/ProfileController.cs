@@ -15,8 +15,8 @@ namespace A2B.Controllers
     [Authorize]
     public class ProfileController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        public ProfileController(ApplicationDbContext context) { _context = context; }
+        private readonly A2BDbContext _context;
+        public ProfileController(A2BDbContext context) { _context = context; }
 
         // GET /Profile
         public async Task<IActionResult> Index()

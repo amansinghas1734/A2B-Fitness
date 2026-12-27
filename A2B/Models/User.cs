@@ -34,4 +34,6 @@ public partial class User
     public virtual ICollection<TodaysDiet> TodaysDiets { get; set; } = new List<TodaysDiet>();
 
     public virtual ICollection<TodaysWorkout> TodaysWorkouts { get; set; } = new List<TodaysWorkout>();
+
+    public virtual ICollection<WorkoutEntry> WorkoutEntries { get; set; } = new List<WorkoutEntry>();
 }

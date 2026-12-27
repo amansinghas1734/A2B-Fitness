@@ -13,9 +13,9 @@ namespace A2B.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly A2BDbContext _context;
 
-        public HomeController(ApplicationDbContext context)
+        public HomeController(A2BDbContext context)
         {
             _context = context;
         }
